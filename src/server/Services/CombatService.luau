@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Layers = require(ReplicatedStorage.Shared.Config.Layers)
 local CombatRules = require(ReplicatedStorage.Shared.Util.CombatRules)
+local InventoryRules = require(ReplicatedStorage.Shared.Util.InventoryRules)
 local Remotes = require(ReplicatedStorage.Shared.Util.Remotes)
 local StatMods = require(ReplicatedStorage.Shared.Util.StatMods)
 local CombatTag = require(script.Parent.Parent.Util.CombatTag)
@@ -520,6 +521,27 @@ function CombatService.setModifiers(model: Model, regenMult: number, maxStaminaM
 	c.stamina = math.min(c.stamina, c.maxStamina)
 end
 
+-- Zmiana broni w trakcie gry (założenie z ekwipunku): nil = pięści. Nie zmienia broni w środku ciosu.
+function CombatService.setWeapon(model: Model, weaponId: string?): boolean
+	local c = combatants[model]
+	local weapon = Combat.Weapons[weaponId or Combat.DefaultWeapon]
+	if c == nil or weapon == nil or c.state == "Windup" then
+		return false
+	end
+	c.weapon = weapon
+	c.step = 0
+	c.combo = 0
+	return true
+end
+
+-- Odpoczynek przy ognisku: pełna stamina.
+function CombatService.restoreStamina(model: Model)
+	local c = combatants[model]
+	if c ~= nil then
+		c.stamina = c.maxStamina
+	end
+end
+
 function CombatService.getCombatant(model: Model): Combatant?
 	return combatants[model]
 end
@@ -566,7 +588,7 @@ function CombatService.start()
 				character,
 				player,
 				math.max(1, math.floor(data.stats.maxStamina * StatMods.multiplier(data, "MaxStamina"))),
-				nil
+				InventoryRules.equippedWeaponId(data) -- broń założona w ekwipunku; nil = pięści
 			)
 		end
 		player.CharacterAdded:Connect(onCharacter)

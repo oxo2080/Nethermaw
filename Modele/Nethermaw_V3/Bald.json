@@ -1,0 +1,37 @@
+{
+  "09_Hat_Czulki": {
+    "offsetY": -0.1224,
+    "before": 0.0874,
+    "after": -0.035
+  },
+  "08_Hat_Zuwaczki": {
+    "offsetY": -0.1195,
+    "before": 0.0634,
+    "after": -0.035
+  },
+  "07_Hat_Korona_Tkacza": {
+    "offsetY": -0.2379,
+    "before": 0.2029,
+    "after": -0.035
+  },
+  "06_Hat_Pierzaste_czulki": {
+    "offsetY": -0.1974,
+    "before": 0.1624,
+    "after": -0.035
+  },
+  "04_Hat_Zuwaczki": {
+    "offsetY": -0.1945,
+    "before": 0.1297,
+    "after": -0.035
+  },
+  "02_Hat_Czulki": {
+    "offsetY": -0.1974,
+    "before": 0.1624,
+    "after": -0.035
+  },
+  "01_Hat_Diadem": {
+    "offsetY": -0.1224,
+    "before": 0.0874,
+    "after": -0.035
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nethermaw • Przymiarka V3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6e5c4;background:#100e18 url(Brand/Brink.png) center/cover fixed;font:16px Consolas,monospace}main{min-height:100svh;display:grid;align-content:center;gap:14px;width:min(560px,98vw);margin-left:4vw;padding:26px}img{width:100%;margin-bottom:20px}button,select{font:inherit;letter-spacing:1px;color:inherit;cursor:pointer;background:#181720;border:12px solid transparent;border-image:url(UI/Default.png) 12 fill stretch;padding:6px 12px;min-height:48px}button:hover,button:focus-visible,select:focus-visible{border-image-source:url(UI/Hover.png);outline:2px solid #f9d49a}button.primary{border-image-source:url(UI/Selected.png)}button:active{border-image-source:url(UI/Pressed.png)}section{max-width:980px;margin:auto;padding:20px;background:#100d18f2;border:1px solid #917456}h1{font:32px Georgia,serif;text-align:center}nav,.line{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}nav{margin:18px auto}figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}article{text-align:center}canvas{display:block;width:min(100%,360px);margin:14px auto;image-rendering:pixelated}meter{width:100%;height:25px;accent-color:#e96876}p{text-align:center;color:#dbcbaf;line-height:1.55}.screen{width:min(1200px,100%);max-height:76vh;object-fit:contain;display:block;margin:auto}[hidden]{display:none!important}strong{color:#8defdf}button:disabled{opacity:.5}footer{font-size:13px;text-align:center;color:#c7b9b4}@media(max-width:700px){main{margin:auto;background:#080715a6}section{padding:10px}button{font-size:14px;padding:4px}figure{gap:4px}}
+</style>
+<main><img src="Brand/Nethermaw.png" alt="Nethermaw"><button class="primary" data-screen="wear">Przymierz stroje</button><button data-screen="Menu">Obejrzyj interfejs</button><button data-screen="Forest/Forest">Zmierzchowy Bór</button><footer>Podgląd V3 • bez połączenia z grą</footer></main>
+<div id="inside" hidden><nav><button data-screen="home">Wróć</button><button data-screen="Menu">Menu</button><button data-screen="Slots">Sloty</button><button data-screen="Outfit">Kreator</button><button data-screen="Hud">HUD</button><button data-screen="wear">Stroje</button><button data-screen="Forest/Forest">Las</button></nav>
+<img class="screen" alt="Plansza projektu" hidden>
+<section hidden><h1>Ślady wyprawy</h1>
+<div class="line"><select aria-label="Strój"><option>Rekrut Gildii</option><option>Zbieracz</option><option>Czeladnik Kowala</option><option>Uczeń Alchemika</option></select></div>
+<figure><article>W grze • V2<canvas width="256" height="256"></canvas></article><article>Propozycja • V3<canvas width="256" height="256"></canvas></article></figure>
+<div class="line"><button id="hurt" class="primary">−25 HP</button><button id="heal">+25 HP</button><button id="reset">Odpoczynek</button></div><p aria-live="polite" id="statusLine"></p><p>Leczenie zostawia rozdarcia. Odpoczynek lub odrodzenie przywraca cały strój.</p></section></div>
+<script>
+const q=s=>document.querySelector(s),images=['Stages_V2.png','Clothes/Stages.png'].map(src=>{let i=new Image;i.src=src;return i});
+let hp=100,damage=0
+function draw(){
+ let stage=[20,45,75].filter(t=>damage>=t).length;
+ document.querySelectorAll('canvas').forEach((el,k)=>{if(images[k].naturalWidth)el.getContext('2d').drawImage(images[k],stage*288+16,q('select').selectedIndex*288+16,256,256,0,0,256,256)})
+ q('#statusLine').textContent='HP '+hp+'/100   •   Utracone łącznie '+damage+' HP   •   Zużycie '+stage+'/3'
+ q('#hurt').disabled=hp===0;q('#heal').disabled=hp===100||!hp;q('#reset').textContent=hp?'Odpoczynek':'Odrodzenie'
+}
+images.forEach(i=>i.onload=draw);q('select').onchange=draw;q('#hurt').onclick=()=>{hp-=25;damage+=25;draw()};q('#heal').onclick=()=>{hp+=25;draw()};q('#reset').onclick=()=>{hp=100;damage=0;draw()}
+function page(id){q('main').hidden=id!=='home';q('#inside').hidden=id==='home';q('section').hidden=id!=='wear';q('.screen').hidden=['wear','home'].includes(id);if(!q('.screen').hidden)q('.screen').src=id+'.png';draw()}
+document.querySelectorAll('button[data-screen]').forEach(b=>b.onclick=()=>page(b.dataset.screen));document.onkeydown=e=>{if(e.key==='Escape')page('home')};draw()
+</script></html>

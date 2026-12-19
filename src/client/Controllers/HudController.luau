@@ -1,5 +1,6 @@
 --!strict
--- HUD w grze (CLAUDE.md §2): HP u góry pośrodku, na dole stamina, Rytm i pasek XP — wszystkie paski podzielone na segmenty.
+-- HUD w grze (CLAUDE.md §2, grafika V2): HP i stamina po 20 segmentów, Rytm 3, głód i pragnienie po 10, XP 20 segmentów + poziom.
+-- Segment to obraz 16×8 (UiV3.Fill) skalowany tylko całkowicie; ostatni, częściowy segment jest przycinany do ułamka.
 -- Stan czyta z atrybutów gracza (XpService: Level, Xp, XpToNext, SkillPoints; CombatService: Stamina, MaxStamina, Rhythm)
 -- i z Humanoida postaci (HP); poza grą (menu) HUD jest ukryty.
 
@@ -9,47 +10,101 @@ local Workspace = game:GetService("Workspace")
 
 local Strings = require(ReplicatedStorage.Shared.Config.Strings)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local PixelImage = require(ReplicatedStorage.Shared.Util.PixelImage)
+local UiV3 = require(ReplicatedStorage.Shared.Config.UiV3)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 
-local EMPTY_COLOR = Color3.fromRGB(30, 30, 38)
-local XP_COLOR = Color3.fromRGB(80, 200, 190) -- turkus bioluminescencji
-local HP_COLOR = Theme.Colors.Accent
-local STAMINA_COLOR = Color3.fromRGB(215, 190, 90)
-local RHYTHM_COLOR = Color3.fromRGB(170, 120, 230)
-local HUNGER_COLOR = Color3.fromRGB(205, 135, 65)
-local THIRST_COLOR = Color3.fromRGB(70, 140, 220)
+-- Jednostka układu: całkowita skala pikseli grafiki (1 przy 768 px wysokości, 2 przy 1080, 3 przy 1440).
+local UNIT_DIVISOR = 480
+local SEGMENT_W, SEGMENT_H = 16, 8
+local ICON = 16
+local ICON_GAP = 2
 
 local HudController = {}
 
--- Pasek z `count` segmentów; zwraca funkcję ustawiającą wypełnienie 0–1 (ostatni segment wypełnia się płynnie).
-local function segmentBar(parent: Instance, count: number, color: Color3): (Frame, (fraction: number) -> ())
+type Layout = (unit: number) -> ()
+
+local FILLS: { [string]: string } = UiV3.Fill :: any
+
+-- Pasek z `count` segmentów rodzaju `kind` (klucz UiV3.Fill); zwraca ramkę i funkcję ustawiającą wypełnienie 0–1.
+local function segmentBar(parent: Instance, count: number, kind: string, layouts: { Layout }): (Frame, (number) -> ())
 	local bar = Instance.new("Frame")
 	bar.BackgroundTransparency = 1
 	bar.Parent = parent
-	local gap = 0.006
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
 	layout.SortOrder = Enum.SortOrder.LayoutOrder -- domyślnie sortuje po nazwie: Segment10 stałoby przed Segment2
-	layout.Padding = UDim.new(gap, 0)
 	layout.Parent = bar
-	local segments: { Frame } = {}
+
+	local clips: { Frame } = {}
+	local fills: { ImageLabel } = {}
 	for i = 1, count do
 		local segment = Instance.new("Frame")
 		segment.Name = `Segment{i}`
-		segment.BorderSizePixel = 0
-		segment.BackgroundColor3 = EMPTY_COLOR
-		segment.Size = UDim2.fromScale((1 - gap * (count - 1)) / count, 1)
+		segment.BackgroundTransparency = 1
+		segment.Size = UDim2.fromScale(1 / count, 1)
 		segment.LayoutOrder = i
 		segment.Parent = bar
-		segments[i] = segment
+
+		local empty = PixelImage.label(UiV3.Fill.Empty)
+		empty.Name = "Empty"
+		empty.ScaleType = Enum.ScaleType.Stretch
+		empty.Parent = segment
+
+		local clip = Instance.new("Frame")
+		clip.Name = "Clip"
+		clip.BackgroundTransparency = 1
+		clip.ClipsDescendants = true
+		clip.Visible = false
+		clip.ZIndex = 2
+		clip.Parent = segment
+		local fill = PixelImage.label(FILLS[kind])
+		fill.Name = "Fill"
+		fill.ScaleType = Enum.ScaleType.Stretch
+		fill.ZIndex = 2
+		fill.Parent = clip
+		clips[i] = clip
+		fills[i] = fill
 	end
+
+	table.insert(layouts, function(unit: number)
+		bar.Size = UDim2.fromOffset(count * SEGMENT_W * unit, SEGMENT_H * unit)
+	end)
 	return bar,
 		function(fraction: number)
 			fraction = math.clamp(fraction, 0, 1)
-			for i, segment in segments do
-				segment.BackgroundColor3 = EMPTY_COLOR:Lerp(color, math.clamp(fraction * count - (i - 1), 0, 1))
+			for i = 1, count do
+				-- Ułamek ostatniego segmentu zaokrąglamy w górę do pełnej kolumny pikseli: każda niezerowa wartość jest widoczna.
+				local part = math.ceil(math.clamp(fraction * count - (i - 1), 0, 1) * SEGMENT_W) / SEGMENT_W
+				clips[i].Visible = part > 0
+				if part > 0 then
+					clips[i].Size = UDim2.fromScale(part, 1)
+					fills[i].Size = UDim2.fromScale(1 / part, 1) -- obraz zachowuje pełny rozmiar segmentu, klip go tylko ucina
+				end
 			end
 		end
+end
+
+-- Wiersz: ikona 16×16 po lewej i pasek wyśrodkowany w pionie względem ikony.
+local function statRow(
+	parent: Instance,
+	icon: string,
+	kind: string,
+	count: number,
+	layouts: { Layout }
+): (Frame, (number) -> ())
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Parent = parent
+	local image = Theme.icon(icon)
+	image.Parent = row
+	local bar, set = segmentBar(row, count, kind, layouts)
+	table.insert(layouts, function(unit: number)
+		row.Size = UDim2.fromOffset((ICON + ICON_GAP + count * SEGMENT_W) * unit, ICON * unit)
+		image.Size = UDim2.fromOffset(ICON * unit, ICON * unit)
+		bar.Position = UDim2.fromOffset((ICON + ICON_GAP) * unit, (ICON - SEGMENT_H) * unit // 2)
+	end)
+	return row, set
 end
 
 function HudController.start()
@@ -60,64 +115,64 @@ function HudController.start()
 	gui.Enabled = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	-- HP: góra, pośrodku (pod nim znacznik „w walce”)
-	local hpRoot = Instance.new("Frame")
-	hpRoot.Name = "Hp"
-	hpRoot.BackgroundTransparency = 1
-	hpRoot.AnchorPoint = Vector2.new(0.5, 0)
-	hpRoot.Position = UDim2.fromScale(0.5, 0.03)
-	hpRoot.Size = UDim2.fromScale(0.34, 0.03)
-	hpRoot.Parent = gui
-	local hpBar, setHp = segmentBar(hpRoot, 20, HP_COLOR)
-	hpBar.Size = UDim2.fromScale(1, 1)
+	local layouts: { Layout } = {}
+	local function relayout()
+		local unit = math.max(1, gui.AbsoluteSize.Y // UNIT_DIVISOR)
+		for _, apply in layouts do
+			apply(unit)
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
 
-	-- Dół: punkty umiejętności, stamina, Rytm, XP
+	-- HP: góra, pośrodku (pod nim znacznik „w walce”)
+	local hpRow, setHp = statRow(gui, "HP", "HP", 20, layouts)
+	hpRow.Name = "Hp"
+	hpRow.AnchorPoint = Vector2.new(0.5, 0)
+	hpRow.Position = UDim2.fromScale(0.5, 0.03)
+
+	-- Dół pośrodku: punkty umiejętności, stamina, Rytm, XP z poziomem
 	local root = Instance.new("Frame")
 	root.Name = "Xp"
 	root.BackgroundTransparency = 1
 	root.AnchorPoint = Vector2.new(0.5, 1)
 	root.Position = UDim2.fromScale(0.5, 0.975)
-	root.Size = UDim2.fromScale(0.42, 0.115)
 	root.Parent = gui
 
-	local points = Theme.label("", UDim2.fromScale(1, 0.26), { color = Theme.Colors.Accent, maxTextSize = 16 })
+	local points = Theme.label("", UDim2.fromScale(1, 0), { color = Theme.Colors.Accent, maxTextSize = 16 })
 	points.Name = "Points"
 	points.Parent = root
 
-	local staminaBar, setStamina = segmentBar(root, 20, STAMINA_COLOR)
-	staminaBar.Name = "Stamina"
-	staminaBar.Position = UDim2.fromScale(0.22, 0.3)
-	staminaBar.Size = UDim2.fromScale(0.58, 0.14)
+	local staminaRow, setStamina = statRow(root, "Stamina", "Stamina", 20, layouts)
+	staminaRow.Name = "Stamina"
+	local rhythmRow, setRhythm = statRow(root, "Rhythm", "Rhythm", 3, layouts) -- 3 segmenty: Odrzut od 1/3 paska
+	rhythmRow.Name = "Rhythm"
+	local xpRow, setXp = statRow(root, "XP", "XP", 20, layouts)
+	xpRow.Name = "XpBar"
 
-	local rhythmBar, setRhythm = segmentBar(root, 3, RHYTHM_COLOR) -- 3 segmenty: Odrzut od 1/3 paska
-	rhythmBar.Name = "Rhythm"
-	rhythmBar.Position = UDim2.fromScale(0.22, 0.47)
-	rhythmBar.Size = UDim2.fromScale(0.58, 0.06)
-
-	local row = Instance.new("Frame")
-	row.Name = "Bar"
-	row.BackgroundTransparency = 1
-	row.AnchorPoint = Vector2.new(0, 1)
-	row.Position = UDim2.fromScale(0, 1)
-	row.Size = UDim2.fromScale(1, 0.4)
-	row.Parent = root
-
-	local level = Theme.label("", UDim2.fromScale(0.21, 1), { heading = true, maxTextSize = 20 })
+	local level = Theme.label("", UDim2.fromScale(0.3, 0), { heading = true, maxTextSize = 20 })
 	level.Name = "Level"
 	level.TextXAlignment = Enum.TextXAlignment.Left
-	level.Parent = row
+	level.Parent = root
 
-	local xpBar, setXp = segmentBar(row, 20, XP_COLOR)
-	xpBar.Name = "Segments"
-	xpBar.Position = UDim2.fromScale(0.22, 0.15)
-	xpBar.Size = UDim2.fromScale(0.58, 0.7)
-
-	local amount = Theme.label("", UDim2.fromScale(0.2, 1), { color = Theme.Colors.Muted, maxTextSize = 16 })
+	local amount = Theme.label("", UDim2.fromScale(0.5, 0), { color = Theme.Colors.Muted, maxTextSize = 16 })
 	amount.Name = "Amount"
 	amount.AnchorPoint = Vector2.new(1, 0)
-	amount.Position = UDim2.fromScale(1, 0)
 	amount.TextXAlignment = Enum.TextXAlignment.Right
-	amount.Parent = row
+	amount.Parent = root
+
+	-- Układ pionowy w jednostkach: punkty 12, stamina 16, Rytm 16, XP 16, poziom i wartość 12 (z odstępami 2).
+	table.insert(layouts, function(unit: number)
+		local width = (ICON + ICON_GAP + 20 * SEGMENT_W) * unit
+		root.Size = UDim2.fromOffset(width, 82 * unit)
+		points.Size = UDim2.fromOffset(width, 12 * unit)
+		staminaRow.Position = UDim2.fromOffset(0, 14 * unit)
+		rhythmRow.Position = UDim2.fromOffset(0, 32 * unit)
+		xpRow.Position = UDim2.fromOffset(0, 50 * unit)
+		level.Size = UDim2.fromOffset(width * 0.3, 12 * unit)
+		level.Position = UDim2.fromOffset((ICON + ICON_GAP) * unit, 68 * unit)
+		amount.Size = UDim2.fromOffset(width * 0.5, 12 * unit)
+		amount.Position = UDim2.fromOffset(width, 68 * unit)
+	end)
 
 	local function refreshXp()
 		local current = player:GetAttribute("Level")
@@ -156,26 +211,26 @@ function HudController.start()
 	survival.BackgroundTransparency = 1
 	survival.AnchorPoint = Vector2.new(0, 1)
 	survival.Position = UDim2.fromScale(0.02, 0.975)
-	survival.Size = UDim2.fromScale(0.2, 0.085)
 	survival.Parent = gui
-	local function survivalRow(name: string, order: number, caption: string, color: Color3, flag: string)
-		local rowFrame = Instance.new("Frame")
+	local CAPTION_W = 44
+	table.insert(layouts, function(unit: number)
+		survival.Size = UDim2.fromOffset((ICON + ICON_GAP + 10 * SEGMENT_W + 4 + CAPTION_W) * unit, 34 * unit)
+	end)
+	local function survivalRow(name: string, order: number, caption: string, flag: string)
+		local rowFrame, setBar = statRow(survival, name, name, 10, layouts)
 		rowFrame.Name = name
-		rowFrame.BackgroundTransparency = 1
-		rowFrame.Size = UDim2.fromScale(1, 0.46)
-		rowFrame.Position = UDim2.fromScale(0, (order - 1) * 0.54)
-		rowFrame.Parent = survival
-		local text = Theme.label(
-			Theme.spaced(caption),
-			UDim2.fromScale(0.44, 1),
-			{ color = Theme.Colors.Muted, maxTextSize = 11 }
-		)
+		table.insert(layouts, function(unit: number)
+			rowFrame.Position = UDim2.fromOffset(0, (order - 1) * 18 * unit)
+		end)
+		local text =
+			Theme.label(Theme.spaced(caption), UDim2.fromScale(0, 0), { color = Theme.Colors.Muted, maxTextSize = 14 })
 		text.TextXAlignment = Enum.TextXAlignment.Left
 		text.TextWrapped = false -- rozstrzelony napis ma zmniejszyć czcionkę, a nie zawinąć się do drugiej linii
-		text.Parent = rowFrame
-		local bar, setBar = segmentBar(rowFrame, 10, color)
-		bar.Position = UDim2.fromScale(0.46, 0.22)
-		bar.Size = UDim2.fromScale(0.54, 0.56)
+		text.Parent = survival
+		table.insert(layouts, function(unit: number)
+			text.Size = UDim2.fromOffset(CAPTION_W * unit, ICON * unit)
+			text.Position = UDim2.fromOffset((ICON + ICON_GAP + 10 * SEGMENT_W + 4) * unit, (order - 1) * 18 * unit)
+		end)
 		local function refresh()
 			local value = player:GetAttribute(name) :: number? or 100
 			setBar(value / 100)
@@ -186,8 +241,8 @@ function HudController.start()
 		player:GetAttributeChangedSignal(flag):Connect(refresh)
 		refresh()
 	end
-	survivalRow("Hunger", 1, Strings.Hud.Hunger, HUNGER_COLOR, "Hungry")
-	survivalRow("Thirst", 2, Strings.Hud.Thirst, THIRST_COLOR, "Thirsty")
+	survivalRow("Hunger", 1, Strings.Hud.Hunger, "Hungry")
+	survivalRow("Thirst", 2, Strings.Hud.Thirst, "Thirsty")
 
 	-- Znacznik walki: widoczny, dopóki CombatTagUntil (czas serwera) jest w przyszłości
 	local inCombat = Theme.label(
@@ -197,7 +252,7 @@ function HudController.start()
 	)
 	inCombat.Name = "InCombat"
 	inCombat.AnchorPoint = Vector2.new(0.5, 0)
-	inCombat.Position = UDim2.fromScale(0.5, 0.065)
+	inCombat.Position = UDim2.fromScale(0.5, 0.075)
 	inCombat.Visible = false
 	inCombat.Parent = gui
 	local combatToken = 0
@@ -217,6 +272,8 @@ function HudController.start()
 	end
 	player:GetAttributeChangedSignal("CombatTagUntil"):Connect(refreshTag)
 	refreshTag()
+
+	relayout()
 
 	-- HP z Humanoida aktualnej postaci (nowe ciało po odrodzeniu = nowe połączenia).
 	local hpConnections: { RBXScriptConnection } = {}

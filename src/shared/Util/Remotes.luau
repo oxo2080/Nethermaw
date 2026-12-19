@@ -20,12 +20,15 @@ Remotes.Names = table.freeze({
 	BuySpins = "BuySpins",
 	UnlockSkill = "UnlockSkill",
 	GetSkillTree = "GetSkillTree",
+	InventoryAction = "InventoryAction", -- klient prosi o akcję na przedmiocie; serwer waliduje (InventoryService)
 })
 
 -- Zdarzenia walki: klient wysyła intencje (CombatAction), serwer odsyła wynik i polecenia ruchu (CombatFeedback).
 Remotes.Events = table.freeze({
 	CombatAction = "CombatAction",
 	CombatFeedback = "CombatFeedback",
+	InventorySync = "InventorySync", -- serwer → klient: pełny stan plecaka i paska po każdej zmianie
+	Notice = "Notice", -- serwer → klient: krótka wiadomość na ekranie (tekst z Config/Strings)
 })
 
 local function serverFolder(): Instance

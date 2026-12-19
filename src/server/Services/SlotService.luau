@@ -16,6 +16,10 @@ local PlayerDataTypes = require(ReplicatedStorage.Shared.Types.PlayerData)
 local Races = require(ReplicatedStorage.Shared.Config.Races)
 local Appearance = require(ReplicatedStorage.Shared.Config.Appearance)
 local CharacterLook = require(ReplicatedStorage.Shared.Util.CharacterLook)
+local TearRules = require(ReplicatedStorage.Shared.Util.TearRules)
+local InventoryRules = require(ReplicatedStorage.Shared.Util.InventoryRules)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local CampRegistry = require(script.Parent.Parent.Util.CampRegistry)
 local CharacterChoices = require(script.Parent.Parent.Util.CharacterChoices)
 local CombatTag = require(script.Parent.Parent.Util.CombatTag)
 local DeathPenalty = require(script.Parent.Parent.Util.DeathPenalty)
@@ -92,6 +96,7 @@ local function loadCharacter(player: Player, character: Character)
 		Players:CreateHumanoidModelFromDescriptionAsync(CharacterLook.description(look.gender), Enum.HumanoidRigType.R6)
 	model.Name = player.Name
 	CharacterLook.apply(model, {
+		tearState = TearRules.stateFor(character.tearDamage or 0), -- podarcie ubrań zostaje po Customize i wejściu do gry
 		race = character.race,
 		lineage = character.raceLine,
 		variant = character.raceVariant,
@@ -113,9 +118,15 @@ local function loadCharacter(player: Player, character: Character)
 		outfit = look.outfit,
 		gender = look.gender,
 	})
-	local spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
-	local base = if spawn ~= nil then spawn.CFrame else CFrame.new(0, 5, 0)
-	model:PivotTo(base + Vector3.new(0, 4, 0))
+	-- Odrodzenie przy ostatnim obozowisku (spawnCamp); bez niego przy SpawnLocation albo w punkcie zerowym.
+	local camp = CampRegistry.spawnCFrame(character.spawnCamp)
+	if camp ~= nil then
+		model:PivotTo(camp)
+	else
+		local spawn = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+		local base = if spawn ~= nil then spawn.CFrame else CFrame.new(0, 5, 0)
+		model:PivotTo(base + Vector3.new(0, 4, 0))
+	end
 	local previous = player.Character
 	player.Character = model
 	if previous ~= nil then
@@ -256,13 +267,22 @@ local function onCreateCharacter(player: Player, payload: unknown): ActionResult
 	end
 	character.appearance.outfit = choices.outfit
 	for _, item in Appearance.StarterItems do
-		table.insert(character.inventory, { id = item.id, count = item.count })
+		InventoryRules.add(character, item.id, item.count)
 	end
 	for _, outfit in Appearance.Outfits do
 		if outfit.id == choices.outfit then
 			for _, item in outfit.items do
-				table.insert(character.inventory, { id = item.id, count = item.count })
+				InventoryRules.add(character, item.id, item.count)
 			end
+		end
+	end
+	-- Pasek: broń, bukłak, jedzenie, narzędzia; startowa broń od razu w ręku.
+	InventoryRules.autoHotbar(character)
+	for _, stack in character.inventory do
+		local item = Items.get(stack.id)
+		if item ~= nil and item.kind == "Weapon" then
+			InventoryRules.equipWeapon(character, InventoryRules.keyOf(stack))
+			break
 		end
 	end
 	account.slots[key] = character

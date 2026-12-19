@@ -185,5 +185,18 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | Kamień Mędrców (Homunkulus) | Sages' Stone |
 | Rdzeń / Przeciążenie (Mechaniczny) | Core / Overdrive |
 | Szczęście (ukryta statystyka) | Luck |
+| Ekwipunek | Inventory |
+| Pasek szybkiego dostępu | Hotbar |
+| Obozowisko / Ognisko | Campfire / Camp |
+| Odpoczynek | Rest |
+| Gotowanie / pieczenie | Cook |
+| Napełnij bukłak | Fill waterskin |
+| Bukłak | Waterskin |
+| Surowe / Upieczone mięso | Raw Meat / Cooked Meat |
+| Skażona woda | Dirty water |
+| Kość bestii | Beast Bone |
+| Jasnoliść (zioło) | Brightleaf |
+| Grzyb | Mushroom |
+| Kreda alchemiczna | Alchemy Chalk |
 
 > Nazwy EN **wariantów ras** i **Brzemion** są w tabelach w `04_Rzemioslo_i_Postac.md` §1a i §1b (kolumna EN w nawiasach).

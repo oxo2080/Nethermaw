@@ -3,8 +3,8 @@
 -- ras/Brzemion, skutki niskich wartości (brak regeneracji, utrata HP, wolniejsza stamina i ruch). Liczby: Config/Survival,
 -- reguły: Shared/Util/SurvivalRules. Stan dla HUD idzie atrybutami gracza (Hunger, Thirst, Hungry, Thirsty).
 --
--- Jedzenia i picia (przedmiotów) jeszcze nie ma — consume i vomit to API dla przyszłych systemów (ekwipunek, Klątwa Wynurzenia).
--- shortcut: sprint nie przyspiesza spadku (nie ma sprintu); woda skażona i Napar Kotwicy dojdą z rzemiosłem.
+-- Jedzenie i picie z ekwipunku wołają consume i vomit (InventoryService); vomit czeka też na Klątwę Wynurzenia.
+-- shortcut: sprint nie przyspiesza spadku (nie ma sprintu); Napar Kotwicy dojdzie z rzemiosłem.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local Layers = require(ReplicatedStorage.Shared.Config.Layers)
 local Survival = require(ReplicatedStorage.Shared.Config.Survival)
+local InventoryRules = require(ReplicatedStorage.Shared.Util.InventoryRules)
 local StatMods = require(ReplicatedStorage.Shared.Util.StatMods)
 local SurvivalRules = require(ReplicatedStorage.Shared.Util.SurvivalRules)
 local CombatTag = require(script.Parent.Parent.Util.CombatTag)
@@ -62,7 +63,10 @@ local function tickPlayer(player: Player, dt: number)
 	end
 
 	CombatService.setModifiers(character, effects.staminaRegenMult, effects.maxStaminaMult)
-	local walkSpeed = Survival.BaseWalkSpeed * StatMods.multiplier(data, "WalkSpeed") * effects.moveMult
+	local walkSpeed = Survival.BaseWalkSpeed
+		* StatMods.multiplier(data, "WalkSpeed")
+		* effects.moveMult
+		* InventoryRules.moveMult(data) -- ciężki plecak spowalnia (Config/Inventory)
 	if humanoid.WalkSpeed ~= walkSpeed then
 		humanoid.WalkSpeed = walkSpeed
 	end

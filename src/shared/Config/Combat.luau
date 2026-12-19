@@ -14,7 +14,7 @@ return table.freeze({
 	TAG_SECONDS = 15, -- znacznik walki trwa tyle po ostatnim ciosie; wyjście z gry w tym czasie = śmierć
 	TICK_SECONDS = 0.1, -- jak często serwer odświeża atrybuty widoczne dla klienta (stamina, rytm)
 
-	-- shortcut: ekwipunku nie ma, więc wszyscy walczą pięściami; wybór broni dojdzie z ekwipunkiem (Cios Mocy też jest per broń).
+	-- Pięści są domyślne; założona broń z ekwipunku (Items.weaponId) wybiera wpis stąd (Cios Mocy będzie per broń).
 	DefaultWeapon = "Fists",
 	Weapons = table.freeze({
 		Fists = {
@@ -27,6 +27,19 @@ return table.freeze({
 				{ damage = 6, windup = 0.22, recovery = 0.3 },
 				{ damage = 7, windup = 0.25, recovery = 0.35 },
 				{ damage = 9, windup = 0.3, recovery = 0.8, knockback = 45 }, -- Kopnięcie Kończące: odrzuca, po nim odpoczynek
+			},
+		},
+		-- Zardzewiały miecz (broń startowa Rekruta): wolniejszy i droższy w staminie niż pięści, ale dłuższy zasięg i mocniejszy.
+		RustySword = {
+			staminaCost = 6,
+			range = 7,
+			halfAngle = 50,
+			comboWindow = 1,
+			combo = {
+				{ damage = 9, windup = 0.3, recovery = 0.38 },
+				{ damage = 9, windup = 0.3, recovery = 0.38 },
+				{ damage = 11, windup = 0.34, recovery = 0.42 },
+				{ damage = 13, windup = 0.4, recovery = 0.9, knockback = 40 },
 			},
 		},
 	}) :: { [string]: Weapon },

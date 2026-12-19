@@ -3,17 +3,23 @@
 -- fryzura, cechy rasy/linii w barwach wariantu. Ten sam kod dla podglądu w kreatorze
 -- (klient) i postaci w świecie (serwer). Dane: Config/Looks, palety: Config/Appearance.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local Appearance = require(ReplicatedStorage.Shared.Config.Appearance)
 local FaceTextures = require(ReplicatedStorage.Shared.Config.FaceTextures)
 local RacePieces = require(ReplicatedStorage.Shared.Config.RacePieces)
+local RacePiecesV2 = require(ReplicatedStorage.Shared.Config.RacePiecesV2)
+local BaldFitV3 = require(ReplicatedStorage.Shared.Config.BaldFitV3)
 local RaceSets = require(ReplicatedStorage.Shared.Config.RaceSets)
 local TraitMeshes = require(ReplicatedStorage.Shared.Config.TraitMeshes)
 local PackedColor = require(ReplicatedStorage.Shared.Util.PackedColor)
+local ClothesV3 = require(ReplicatedStorage.Shared.Config.ClothesV3)
+local WingMotionV2 = require(ReplicatedStorage.Shared.Config.WingMotionV2)
 
 export type Look = {
+	tearState: number?, -- 0..3: stopień podarcia ubrania (Config/Tear); nil = 0
 	race: string?,
 	lineage: string?,
 	variant: string?,
@@ -269,6 +275,17 @@ local function solveJoints(model: Model)
 end
 
 -- ── Główna funkcja ─────────────────────────────────────────────────────────
+-- Czy postać nie ma żadnej warstwy włosów (brak fryzury albo „Bald” w obu miejscach); tylko wtedy działa Config/BaldFitV3.
+local function hasNoHairLayers(look: Look): boolean
+	for _, index in { look.hair, look.hair2 } do
+		local style = if index ~= nil then Looks.Hairstyles[index] else nil
+		if style ~= nil and style.id ~= "Bald" then
+			return false
+		end
+	end
+	return true
+end
+
 function CharacterLook.apply(model: Model, look: Look)
 	solveJoints(model)
 	local old = model:FindFirstChild(FOLDER)
@@ -303,11 +320,14 @@ function CharacterLook.apply(model: Model, look: Look)
 		or Appearance.EyeColors[look.eyeColor]
 		or Appearance.EyeColors[1]
 	local outfit = Looks.Outfits[look.outfit or "Recruit"] or Looks.Outfits.Recruit
+	-- Ubrania V2 (4 stany podarcia); stare szablony z Looks.Outfits zostają wariantem awaryjnym.
+	local shirtTemplate = ClothesV3.shirt(look.outfit or "Recruit", look.tearState or 0) or outfit.shirtTemplate
+	local pantsTemplate = ClothesV3.pants(look.outfit or "Recruit", look.tearState or 0) or outfit.pantsTemplate
 
 	-- Kolory ciała: BodyColors (R6 bez niego jest czarne) + Color części (podgląd w ViewportFrame).
-	local arms = if outfit.shirtTemplate == nil and not outfit.bareArms then outfit.shirt else skin
-	local torso = if outfit.shirtTemplate == nil then outfit.shirt else skin
-	local legs = if outfit.pantsTemplate == nil then outfit.pants else skin
+	local arms = if shirtTemplate == nil and not outfit.bareArms then outfit.shirt else skin
+	local torso = if shirtTemplate == nil then outfit.shirt else skin
+	local legs = if pantsTemplate == nil then outfit.pants else skin
 	local colors = model:FindFirstChildOfClass("BodyColors") or Instance.new("BodyColors")
 	colors.HeadColor3 = skin
 	colors.TorsoColor3 = torso
@@ -331,14 +351,14 @@ function CharacterLook.apply(model: Model, look: Look)
 			part.Color = color
 		end
 	end
-	if outfit.shirtTemplate then
+	if shirtTemplate then
 		local shirt = Instance.new("Shirt")
-		shirt.ShirtTemplate = outfit.shirtTemplate
+		shirt.ShirtTemplate = shirtTemplate
 		shirt.Parent = model
 	end
-	if outfit.pantsTemplate then
+	if pantsTemplate then
 		local pants = Instance.new("Pants")
-		pants.PantsTemplate = outfit.pantsTemplate
+		pants.PantsTemplate = pantsTemplate
 		pants.Parent = model
 	end
 
@@ -378,8 +398,13 @@ function CharacterLook.apply(model: Model, look: Look)
 		local style = if index ~= nil then Looks.Hairstyles[index] else nil
 		if style and style.mesh then
 			local assets = ReplicatedStorage:FindFirstChild("Assets")
-			local folderHair = assets and assets:FindFirstChild("Hair")
+			-- HairV2 (paczka Nethermaw_V2, 2026-12-19) ma pierwszeństwo; stare szablony Assets/Hair zostają jako wariant awaryjny.
+			local folderHair = assets and assets:FindFirstChild("HairV2")
 			local template = folderHair and folderHair:FindFirstChild(style.mesh)
+			if template == nil then
+				folderHair = assets and assets:FindFirstChild("Hair")
+				template = folderHair and folderHair:FindFirstChild(style.mesh)
+			end
 			if template and template:IsA("MeshPart") then
 				local hair = template:Clone()
 				hair.Size *= scale
@@ -480,17 +505,65 @@ function CharacterLook.apply(model: Model, look: Look)
 	-- Akcesoria linii (Config/RaceSets, modele z Assets/RacePieces): zestaw wybiera wariant, opcje gracza to traitParts.
 	-- Gdy szablonów brakuje (paczka niewgrana), zostają stare cechy linii.
 	local racePieces = assets and assets:FindFirstChild("RacePieces")
+	local racePiecesV2 = assets and assets:FindFirstChild("RacePiecesV2")
 	local line = if look.lineage ~= nil then RaceSets.Lines[look.lineage] else nil
 	local usePieces = line ~= nil and racePieces ~= nil
+	local bald = hasNoHairLayers(look)
 	if line ~= nil and racePieces ~= nil then
 		for i, slotDef in line.slots do
 			local mesh = RaceSets.pieceFor(look.lineage, look.variant, i, look.traitParts and look.traitParts[i] or 1)
 			if mesh == nil then
 				continue -- opcja „brak”
 			end
-			local meta = RacePieces[mesh]
+			-- V2 (Nethermaw_V2) ma pierwszeństwo; stara paczka zostaje wariantem awaryjnym.
+			local meta = RacePiecesV2[mesh]
+			local template = if meta ~= nil and racePiecesV2 ~= nil then racePiecesV2:FindFirstChild(mesh) else nil
+			-- Głowa bez włosów: nasada czułków i diadem schodzą niżej (BaldFitV3, dodane do środka raz, bez zmiany rozmiaru).
+			local baldDrop = if bald and template ~= nil then BaldFitV3[mesh] or 0 else 0
+			if template == nil then
+				meta = RacePieces[mesh]
+				template = racePieces:FindFirstChild(mesh)
+			end
 			local part = model:FindFirstChild(slotDef.part)
-			local template = racePieces:FindFirstChild(mesh)
+			-- Skrzydła ruchome (Nethermaw_V2/Motion): trzy części na Motor6D; ruch animuje klient (Controllers/WingController).
+			local wing = WingMotionV2.Sets[mesh]
+			local wingTemplate = if wing ~= nil and assets ~= nil then assets:FindFirstChild("WingsV2") else nil
+			wingTemplate = if wingTemplate ~= nil then wingTemplate:FindFirstChild(mesh) else nil
+			if wing ~= nil and wingTemplate ~= nil and part ~= nil and part:IsA("BasePart") then
+				for _, src in wingTemplate:GetChildren() do
+					if not src:IsA("MeshPart") then
+						continue
+					end
+					local role = src.Name -- Left / Right / Root
+					local offset = (src:GetAttribute("Offset") :: Vector3) * WingMotionV2.Scale
+					local hinge = if role == "Root"
+						then Vector3.zero
+						else Vector3.new(
+							if role == "Left" then wing.hinge.X else -wing.hinge.X,
+							wing.hinge.Y,
+							wing.hinge.Z
+						) * WingMotionV2.Scale
+					local wingPiece = src:Clone()
+					wingPiece.Anchored = false
+					wingPiece.CanCollide = false
+					wingPiece.CanTouch = false
+					wingPiece.Massless = true
+					wingPiece.Size = src.Size * WingMotionV2.Scale
+					local motor = Instance.new("Motor6D")
+					motor.Name = "WingMotor"
+					motor.Part0 = part
+					motor.Part1 = wingPiece
+					motor.C0 = CFrame.new(slotDef.attach) * MESH_IMPORT_TURN * CFrame.new(hinge)
+					motor.C1 = CFrame.new(hinge - offset)
+					wingPiece.CFrame = part.CFrame * motor.C0 * motor.C1:Inverse()
+					motor:SetAttribute("Role", role)
+					motor.Parent = wingPiece
+					CollectionService:AddTag(motor, "WingMotor")
+					wingPiece.Name = "Wing" .. role
+					wingPiece.Parent = folder
+				end
+				continue
+			end
 			if not (meta and part and part:IsA("BasePart") and template and template:IsA("MeshPart")) then
 				warn(`[CharacterLook] brak szablonu akcesorium Assets/RacePieces/{mesh} albo części {slotDef.part}`)
 				usePieces = false
@@ -502,7 +575,9 @@ function CharacterLook.apply(model: Model, look: Look)
 			piece.CanTouch = false
 			piece.Massless = true
 			piece.Size = meta.size -- rozmiar w studach niezależnie od skali importu
-			piece.CFrame = part.CFrame * CFrame.new(slotDef.attach + meta.center) * MESH_IMPORT_TURN
+			piece.CFrame = part.CFrame
+				* CFrame.new(slotDef.attach + meta.center + Vector3.new(0, baldDrop, 0))
+				* MESH_IMPORT_TURN
 			local weld = Instance.new("WeldConstraint")
 			weld.Part0 = part
 			weld.Part1 = piece
@@ -544,6 +619,21 @@ function CharacterLook.apply(model: Model, look: Look)
 	end
 
 	folder.Parent = model
+end
+
+-- Podmienia tylko koszulę i spodnie na wariant o danym stopniu podarcia (bez przebudowy całego wyglądu).
+function CharacterLook.setTear(model: Model, outfitId: string?, state: number)
+	local id = outfitId or "Recruit"
+	local shirtId = ClothesV3.shirt(id, state)
+	local pantsId = ClothesV3.pants(id, state)
+	local shirt = model:FindFirstChildOfClass("Shirt")
+	if shirt ~= nil and shirtId ~= nil then
+		shirt.ShirtTemplate = shirtId
+	end
+	local pants = model:FindFirstChildOfClass("Pants")
+	if pants ~= nil and pantsId ~= nil then
+		pants.PantsTemplate = pantsId
+	end
 end
 
 return CharacterLook

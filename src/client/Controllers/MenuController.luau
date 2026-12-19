@@ -18,6 +18,8 @@ local Races = require(ReplicatedStorage.Shared.Config.Races)
 local Products = require(ReplicatedStorage.Shared.Config.Products)
 local AccountConfig = require(ReplicatedStorage.Shared.Config.Account)
 local PlayerDataTypes = require(ReplicatedStorage.Shared.Types.PlayerData)
+local UiV3 = require(ReplicatedStorage.Shared.Config.UiV3)
+local PixelImage = require(ReplicatedStorage.Shared.Util.PixelImage)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local CharacterCreator = require(script.Parent.Parent.Ui.CharacterCreator)
 
@@ -47,6 +49,7 @@ local MenuController = {}
 
 local gui: ScreenGui
 local blur: BlurEffect
+local backdrop: Frame
 local inputContext: InputContext
 local screens: { [string]: GuiObject } = {}
 local statusLabel: TextLabel
@@ -86,6 +89,8 @@ local function show(name: string)
 	for screenName, screen in screens do
 		screen.Visible = screenName == name
 	end
+	-- Na ekranie tytułowym grafika tła jest nieprzyciemniona (lewa strona jest ciemna na logo), na pozostałych przyciemniona pod tekst.
+	backdrop.BackgroundTransparency = if name == "title" then 1 else 0.4
 end
 
 -- Wywołanie serwera. Blokuje kolejne kliknięcia, dopóki nie wróci odpowiedź.
@@ -213,14 +218,10 @@ local function buildCard(card: Card, index: number): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = `Card{index}`
 	frame.Size = UDim2.fromScale(0.23, 1)
-	frame.BackgroundColor3 = Theme.Colors.Panel
-	frame.BackgroundTransparency = 0.15
+	frame.BackgroundTransparency = 1
 	frame.BorderSizePixel = 0
 	frame.LayoutOrder = index
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Theme.Colors.Border
-	stroke.Transparency = 0.55
-	stroke.Parent = frame
+	Theme.skin(frame, "Panel") -- skórka V2 (9-slice); zaznaczona karta dostaje jaśniejszą ramkę
 	local scale = Instance.new("UIScale")
 	scale.Parent = frame
 
@@ -289,12 +290,7 @@ selectCard = function(index: number)
 	for _, child in cardRow:GetChildren() do
 		if child:IsA("Frame") then
 			local isSelected = child.Name == `Card{selected}`
-			local stroke = child:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Color = if isSelected then Theme.Colors.Text else Theme.Colors.Border
-				stroke.Transparency = if isSelected then 0 else 0.55
-				stroke.Thickness = if isSelected then 2 else 1
-			end
+			Theme.skin(child, if isSelected then "Hover" else "Panel")
 			local scale = child:FindFirstChildOfClass("UIScale")
 			if scale then
 				TweenService:Create(scale, SELECT_INFO, { Scale = if isSelected then 1.03 else 1 }):Play()
@@ -484,31 +480,111 @@ local function dialog(name: string, title: string, titleColor: Color3?): Frame
 end
 
 local function buildTitle()
-	local panel, content = Theme.panel(UDim2.fromScale(0.34, 0.56))
-	panel.Name = "Title"
-	local aspect = Instance.new("UIAspectRatioConstraint")
-	aspect.AspectRatio = 0.85
-	aspect.Parent = panel
-	Theme.verticalList(content, 0.04)
+	local root = Instance.new("Frame")
+	root.Name = "Title"
+	root.Size = UDim2.fromScale(1, 1)
+	root.BackgroundTransparency = 1
 
-	local title = Theme.label(Theme.spaced(Menu.Title), UDim2.fromScale(1, 0.2), { heading = true, maxTextSize = 56 })
-	title.TextWrapped = false -- jedna linia; TextScaled zmniejszy czcionkę
-	add(title, content, 1)
-	add(line(Menu.Tagline, 0.07, 2, Theme.Colors.Muted), content, 2)
+	-- Ciemna podkładka pod kolumnę: na wąskim ekranie (telefon) przyciski leżą pod logo na przyciemnionym tle, na szerokim jest niewidoczna.
+	local shade = Instance.new("Frame")
+	shade.Name = "Shade"
+	shade.BackgroundColor3 = Color3.new(0, 0, 0)
+	shade.BackgroundTransparency = 1
+	shade.BorderSizePixel = 0
+	shade.AnchorPoint = Vector2.new(0.5, 0)
+	shade.Parent = root
 
-	local spacer = Instance.new("Frame")
-	spacer.BackgroundTransparency = 1
-	spacer.Size = UDim2.fromScale(1, 0.08)
-	add(spacer, content, 3)
+	-- Logo to malowana grafika (gładkie skalowanie, bez PixelImage); gdy się nie wczyta, zostaje napis z Strings.Menu.Title.
+	local logo = Instance.new("ImageLabel")
+	logo.Name = "Logo"
+	logo.Image = UiV3.Brand.Logo
+	logo.BackgroundTransparency = 1
+	logo.AnchorPoint = Vector2.new(0.5, 0)
+	logo.Parent = root
+	local fallback =
+		Theme.label(Theme.spaced(Menu.Title), UDim2.fromScale(0.3, 0.1), { heading = true, maxTextSize = 56 })
+	fallback.Name = "LogoFallback"
+	fallback.AnchorPoint = Vector2.new(0.5, 0)
+	fallback.TextWrapped = false
+	fallback.Visible = false
+	fallback.Parent = root
 
-	add(Theme.button(Menu.Play, UDim2.fromScale(1, 0.13), openSlots), content, 4)
-	add(Theme.button(Menu.RedeemCode, UDim2.fromScale(1, 0.13), openCode), content, 5)
-	local settings = Theme.button(Menu.Settings, UDim2.fromScale(1, 0.13), function() end)
-	Theme.setEnabled(settings, false)
-	add(settings, content, 6)
+	local tagline =
+		Theme.label(Menu.Tagline, UDim2.fromScale(0.3, 0.04), { color = Theme.Colors.Muted, maxTextSize = 20 })
+	tagline.Name = "Tagline"
+	tagline.AnchorPoint = Vector2.new(0.5, 0)
+	tagline.Parent = root
 
-	panel.Parent = gui
-	screens.title = panel
+	local buttons: { TextButton } = {}
+	local function addButton(text: string, onClick: () -> ()): TextButton
+		local button = Theme.button(text, UDim2.fromOffset(300, 48), onClick)
+		button.AnchorPoint = Vector2.new(0.5, 0)
+		button.Parent = root
+		table.insert(buttons, button)
+		return button
+	end
+	addButton(Menu.Play, openSlots)
+	addButton(Menu.RedeemCode, openCode)
+	Theme.setEnabled(addButton(Menu.Settings, function() end), false)
+
+	local sigil = PixelImage.label(UiV3.Sigil)
+	sigil.Name = "Sigil"
+	sigil.AnchorPoint = Vector2.new(0.5, 0)
+	sigil.Parent = root
+
+	-- Układ w pikselach z rozmiaru ekranu: pozycje z makiety Menu.png (kolumna na lewo), a na wąskim ekranie wyśrodkowana.
+	local function layout()
+		local size = root.AbsoluteSize
+		if size.X < 1 or size.Y < 1 then
+			return
+		end
+		local compact = size.X < 820 or size.X / size.Y < 1.25
+		local cx = if compact then size.X / 2 else size.X * 0.2274
+		local logoW = math.min(size.X * (if compact then 0.8 else 0.365), size.Y * 0.7)
+		local logoH = logoW / UiV3.Brand.LogoAspect
+		local top = size.Y * (if compact then 0.1 else 0.19)
+
+		logo.Size = UDim2.fromOffset(logoW, logoH)
+		logo.Position = UDim2.fromOffset(cx, top)
+		fallback.Size = UDim2.fromOffset(logoW, logoH)
+		fallback.Position = logo.Position
+
+		local taglineH = math.max(size.Y * 0.045, 18)
+		local taglineY = top + logoH + size.Y * 0.03
+		tagline.Size = UDim2.fromOffset(logoW, taglineH)
+		tagline.Position = UDim2.fromOffset(cx, taglineY)
+
+		local buttonW = math.max(size.X * (if compact then 0.7 else 0.245), 220)
+		local buttonH = math.clamp(size.Y * 0.062, 40, 64)
+		local gap = buttonH * 0.2
+		local y = taglineY + taglineH + size.Y * 0.06
+		for _, button in buttons do
+			button.Size = UDim2.fromOffset(buttonW, buttonH)
+			button.Position = UDim2.fromOffset(cx, y)
+			y += buttonH + gap
+		end
+
+		local sigilPx = UiV3.SigilSize * math.max(1, size.Y // 400)
+		sigil.Size = UDim2.fromOffset(sigilPx, sigilPx)
+		sigil.Position = UDim2.fromOffset(cx, y + size.Y * 0.03)
+
+		local bottom = y + size.Y * 0.03 + sigilPx + size.Y * 0.03
+		shade.BackgroundTransparency = if compact then 0.35 else 1
+		shade.Size = UDim2.fromOffset(math.max(logoW, buttonW) + 40, bottom - top + size.Y * 0.04)
+		shade.Position = UDim2.fromOffset(cx, top - size.Y * 0.02)
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+
+	task.delay(6, function()
+		if logo.Parent and not logo.IsLoaded then
+			logo.Visible = false
+			fallback.Visible = true
+		end
+	end)
+
+	root.Parent = gui
+	screens.title = root
+	layout()
 end
 
 local function buildSlots()
@@ -706,8 +782,17 @@ function MenuController.start()
 	gui.IgnoreGuiInset = true
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-	-- Przyciemnienie świata za menu, żeby jasne niebo nie zjadało tekstu.
-	local backdrop = Instance.new("Frame")
+	-- Tło menu: malowana grafika Brink (Brand/Brink.png), pod nią przyciemnienie dla ekranów innych niż tytułowy.
+	local background = Instance.new("ImageLabel")
+	background.Name = "Background"
+	background.Image = UiV3.Brand.Background
+	background.ScaleType = Enum.ScaleType.Crop
+	background.Size = UDim2.fromScale(1, 1)
+	background.BackgroundColor3 = Color3.fromRGB(14, 14, 25)
+	background.BorderSizePixel = 0
+	background.Parent = gui
+
+	backdrop = Instance.new("Frame")
 	backdrop.Name = "Backdrop"
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)

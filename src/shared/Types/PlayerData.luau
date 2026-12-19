@@ -24,6 +24,16 @@ export type Appearance = {
 	outfit: string, -- "Recruit" | "Gatherer" | "Smith" | "Alchemist"
 }
 
+-- Stos w plecaku. Stosowalne przedmioty: tylko id i count; unikalne (Items.unique): uid, count = 1 i pola per sztuka.
+export type ItemStack = {
+	id: string,
+	count: number,
+	uid: string?,
+	charges: number?, -- bukłak: ile łyków wody
+	water: string?, -- bukłak: "Clean" | "Dirty"
+	durability: number?,
+}
+
 export type Character = {
 	name: string,
 	createdAt: number,
@@ -44,8 +54,10 @@ export type Character = {
 	marks: { string },
 	permanentBuffs: { string },
 	knownCircles: { string },
-	inventory: { any },
-	equipped: { weapon: string?, armor: { [string]: string }, wand: string? },
+	inventory: { ItemStack }, -- dense lista stosów (Util/InventoryRules); kolejność = kolejność w plecaku
+	hotbar: { [string]: string }, -- "1".."6" → klucz stosu (uid przedmiotu unikalnego albo id stosowalnego)
+	nextUid: number, -- licznik uid przedmiotów unikalnych tej postaci
+	equipped: { weapon: string?, armor: { [string]: string }, wand: string? }, -- weapon = klucz stosu
 	currency: number,
 	skills: { [string]: number },
 	level: number,
@@ -56,6 +68,8 @@ export type Character = {
 	runePresets: { [string]: { string } },
 	deepestLayer: number,
 	spawnCamp: string,
+	-- skumulowana utracona część maks. HP od ostatniego odpoczynku/śmierci (podarcie ubrań, Config/Tear); nil = 0
+	tearDamage: number?,
 }
 
 -- Sloty mają klucze tekstowe "1".."6": tablica z dziurami (pusty slot 2, zajęty 3) nie zapisze się w DataStore.

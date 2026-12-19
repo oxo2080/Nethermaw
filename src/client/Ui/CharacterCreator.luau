@@ -875,7 +875,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			pick((selected - 1 + delta) % #names + 1)
 			refresh()
 		end
-		local prev = Theme.button("<", UDim2.fromScale(0.13, 1), function()
+		local prev = Theme.iconButton("Back", UDim2.fromScale(0.13, 1), function()
 			step(-1)
 		end)
 		prev.Name = "Prev"
@@ -884,7 +884,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		local value = Theme.label(names[selected], UDim2.fromScale(0.4, 1))
 		value.Position = UDim2.fromScale(0.47, 0)
 		value.Parent = row
-		local nextOne = Theme.button(">", UDim2.fromScale(0.13, 1), function()
+		local nextOne = Theme.iconButton("Next", UDim2.fromScale(0.13, 1), function()
 			step(1)
 		end)
 		nextOne.Name = "Next"
