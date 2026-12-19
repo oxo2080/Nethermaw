@@ -56,6 +56,7 @@ return table.freeze({
 	Block = table.freeze({
 		staminaPerDamage = 2, -- blok pochłania obrażenia kosztem staminy, nie HP
 		guardBreakStun = 1, -- Złamanie Gardy: ogłuszenie i Krytyk w następny cios (02 §3)
+		reenterStamina = 10, -- tyle staminy trzeba mieć, by wrócić do Bloku, gdy klawisz jest dalej wciśnięty
 	}),
 
 	Feint = table.freeze({
@@ -64,7 +65,8 @@ return table.freeze({
 	}),
 
 	HitStun = 0.3, -- trafienie przerywa zamach i blokuje akcje na chwilę
-	CriticalMultiplier = 1.5, -- Krytyk po Złamaniu Gardy
+	CriticalMultiplier = 1.5,
+	CriticalWindow = 3, -- sekundy, przez które po Złamaniu Gardy czeka Krytyk -- Krytyk po Złamaniu Gardy
 
 	Knockback = table.freeze({ -- Odrzut (G)
 		radius = 12,

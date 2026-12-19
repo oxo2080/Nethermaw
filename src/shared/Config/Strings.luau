@@ -588,6 +588,11 @@ return table.freeze({
 	Hud = table.freeze({
 		Level = "Level",
 		LevelShort = "LV",
+		Hunger = "Hunger",
+		Thirst = "Thirst",
+		Hungry = "Hungry",
+		Thirsty = "Thirsty",
+		InCombat = "In combat",
 		Xp = "XP",
 		SkillPoints = "Skill points",
 	}),

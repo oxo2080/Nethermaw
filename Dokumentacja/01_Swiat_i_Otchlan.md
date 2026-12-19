@@ -165,6 +165,8 @@ Długie zejścia w głąb wymagają zapasów. Dwa paski w lewym dolnym rogu HUD 
 | Pragnienie = 0 | spowolnienie ruchu, −max staminy |
 | Oba = 0 | utrata HP przyspiesza; w końcu Powalenie i śmierć |
 
+**Liczby w kodzie (wartości startowe, `Config/Survival`):** pełny głód znika w 45 min, pragnienie w 30 min; mnożnik warstwy ×1,0 / 1,2 / 1,4 / 1,6 / 1,8 / 2,0 (warstwy 1–6), ×1,5 w walce i w wodzie; Głód 0: −0,5 HP/s i −20% max HP, oba 0: −1,5 HP/s; Pragnienie < 25%: regeneracja staminy ×0,6, = 0: −20% max staminy i ruchu; poza walką, gdy nie jesteś Głodny, HP regeneruje się 0,3/s; po śmierci paski wracają przynajmniej do 50.
+
 ### Jedzenie i woda
 - **Jedzenie**: mięso z oprawionych bestii, grzyby, zioła, prowiant z Krawędzi. Surowe mięso daje mało i może zatruć —
   lepiej **upiec przy ognisku** w obozowisku (Gotowanie — `05_Drzewko_Umiejetnosci.md` §5). Głębsze warstwy mają pożywniejsze, ale ryzykowne jedzenie.

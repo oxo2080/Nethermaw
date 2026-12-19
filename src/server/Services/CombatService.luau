@@ -6,7 +6,7 @@
 --
 -- shortcut: bez kompensacji opóźnienia (liczy się czas odebrania intencji, nie znacznik klienta) — dopisać razem z potworami i PvP.
 -- shortcut: bez Clash (QTE), Ciosu Mocy, glifów, statusów, powalenia i odcinania kończyn (02 §3–5); ogłuszenie nie spowalnia ruchu.
--- shortcut: statystyki ras (MaxHealth/MaxStamina w %) jeszcze nie są liczone — bierzemy character.stats bez modyfikatorów.
+-- Max HP i max stamina liczy StatMods (rasa, wariant, Brzemiona); skutki głodu i pragnienia nakłada SurvivalService przez setModifiers.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +17,7 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Layers = require(ReplicatedStorage.Shared.Config.Layers)
 local CombatRules = require(ReplicatedStorage.Shared.Util.CombatRules)
 local Remotes = require(ReplicatedStorage.Shared.Util.Remotes)
+local StatMods = require(ReplicatedStorage.Shared.Util.StatMods)
 local CombatTag = require(script.Parent.Parent.Util.CombatTag)
 local RateLimit = require(script.Parent.Parent.Util.RateLimit)
 local SlotService = require(script.Parent.SlotService)
@@ -29,7 +30,9 @@ export type Combatant = {
 	root: BasePart,
 	player: Player?,
 	weapon: Combat.Weapon,
+	baseMaxStamina: number, -- bez skutków głodu i pragnienia
 	maxStamina: number,
+	regenMult: number, -- mnożnik regeneracji staminy (Spragniony)
 	stamina: number,
 	regenAt: number,
 	rhythm: number,
@@ -43,7 +46,10 @@ export type Combatant = {
 	dodgeReadyAt: number,
 	invulnUntil: number,
 	critNext: boolean,
+	critUntil: number, -- 0 = brak oczekującego Krytyka; inaczej do kiedy trwa (Combat.CriticalWindow)
 	published: string,
+	publishAt: number,
+	parented: boolean, -- czy model był już kiedyś w świecie (nie usuwamy walczącego, który jeszcze nie dostał rodzica)
 }
 
 type Target = { model: Model, humanoid: Humanoid, root: BasePart, combatant: Combatant? }
@@ -342,7 +348,9 @@ local function startKnockback(c: Combatant)
 					local blocked = victim.state == "Block"
 						and CombatRules.isFrontal(victim.root.CFrame, c.root.Position)
 					if not blocked and now() >= victim.invulnUntil then
-						setState(victim, "Stun", Combat.Knockback.stun)
+						if victim.state ~= "GuardBroken" then
+							setState(victim, "Stun", Combat.Knockback.stun)
+						end
 						launch(victim, velocity, KNOCKBACK_LAUNCH_SECONDS)
 						affected += 1
 					end
@@ -437,13 +445,29 @@ local function update(c: Combatant, dt: number)
 		setState(c, "GuardBroken", Combat.Block.guardBreakStun) -- stamina wyczerpana w trakcie bloku
 		c.critNext = true
 	end
+	-- Krytyk po Złamaniu Gardy wygasa, jeśli nikt nie trafi w odpowiednim czasie.
+	if not c.critNext then
+		c.critUntil = 0
+	elseif c.critUntil == 0 then
+		c.critUntil = t + Combat.CriticalWindow
+	elseif t >= c.critUntil then
+		c.critNext = false
+		c.critUntil = 0
+	end
+	-- Gracz dalej trzyma Blok, a stamina wróciła: wracamy do Bloku bez ponownego wciskania klawisza.
+	if c.state == "Idle" and c.wantBlock and c.stamina >= Combat.Block.reenterStamina then
+		setState(c, "Block", nil)
+	end
 	if c.state ~= "Block" and t >= c.regenAt then
-		c.stamina = math.min(c.maxStamina, c.stamina + Combat.Stamina.regenPerSecond * dt)
+		c.stamina = math.min(c.maxStamina, c.stamina + Combat.Stamina.regenPerSecond * c.regenMult * dt)
 	end
 	if t >= c.rhythmDecayAt and c.rhythm > 0 then
 		c.rhythm = math.max(0, c.rhythm - Combat.Rhythm.decayPerSecond * dt)
 	end
-	publish(c)
+	if t >= c.publishAt then
+		c.publishAt = t + Combat.TICK_SECONDS
+		publish(c)
+	end
 end
 
 local function create(model: Model, player: Player?, maxStamina: number, weaponId: string?): Combatant?
@@ -459,7 +483,9 @@ local function create(model: Model, player: Player?, maxStamina: number, weaponI
 		root = root,
 		player = player,
 		weapon = weapon,
+		baseMaxStamina = maxStamina,
 		maxStamina = maxStamina,
+		regenMult = 1,
 		stamina = maxStamina,
 		regenAt = 0,
 		rhythm = 0,
@@ -473,11 +499,25 @@ local function create(model: Model, player: Player?, maxStamina: number, weaponI
 		dodgeReadyAt = 0,
 		invulnUntil = 0,
 		critNext = false,
+		critUntil = 0,
 		published = "",
+		publishAt = 0,
+		parented = false,
 	}
 	combatants[model] = c
 	publish(c)
 	return c
+end
+
+-- Skutki przetrwania i innych systemów: mnożnik regeneracji i mnożnik max staminy (stamina nie przekracza nowego maksimum).
+function CombatService.setModifiers(model: Model, regenMult: number, maxStaminaMult: number)
+	local c = combatants[model]
+	if c == nil then
+		return
+	end
+	c.regenMult = math.max(0, regenMult)
+	c.maxStamina = math.max(1, math.floor(c.baseMaxStamina * math.max(0, maxStaminaMult)))
+	c.stamina = math.min(c.stamina, c.maxStamina)
 end
 
 function CombatService.getCombatant(model: Model): Combatant?
@@ -510,12 +550,24 @@ function CombatService.start()
 		local function onCharacter(character: Model)
 			local data = SlotService.getActiveCharacter(player)
 			local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+			if player.Character ~= character then
+				return -- w międzyczasie przyszło nowe ciało
+			end
 			if data == nil or humanoid == nil or rootOf(character) == nil then
+				warn(
+					`[CombatService] {player.Name}: brak danych postaci albo Humanoida, walka wyłączona do odrodzenia`
+				)
 				return
 			end
-			humanoid.MaxHealth = data.stats.maxHP
-			humanoid.Health = data.stats.maxHP
-			create(character, player, data.stats.maxStamina, nil)
+			local maxHealth = math.max(1, math.floor(data.stats.maxHP * StatMods.multiplier(data, "MaxHealth")))
+			humanoid.MaxHealth = maxHealth
+			humanoid.Health = maxHealth
+			create(
+				character,
+				player,
+				math.max(1, math.floor(data.stats.maxStamina * StatMods.multiplier(data, "MaxStamina"))),
+				nil
+			)
 		end
 		player.CharacterAdded:Connect(onCharacter)
 		player.CharacterRemoving:Connect(function(character)
@@ -532,7 +584,10 @@ function CombatService.start()
 
 	RunService.Heartbeat:Connect(function(dt)
 		for model, c in combatants do
-			if model.Parent == nil or c.humanoid.Health <= 0 then
+			if model.Parent ~= nil then
+				c.parented = true
+			end
+			if (c.parented and model.Parent == nil) or c.humanoid.Health <= 0 then
 				combatants[model] = nil
 			else
 				update(c, dt)

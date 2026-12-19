@@ -29,6 +29,7 @@ type ActionResult = PlayerDataTypes.ActionResult
 
 local Errors = Strings.Errors
 local PLAYTIME_TICK = 30 -- sekundy
+local RESPAWN_RETRIES = 5 -- ile razy próbujemy załadować ciało po śmierci, zanim się poddamy
 local random = Random.new()
 local shuttingDown = false -- wyłączanie serwera to nie ucieczka z walki
 local lastY: { [Player]: number } = {} -- wysokość postaci przy jej usunięciu (przy wyjściu gracza postaci już nie ma)
@@ -487,9 +488,18 @@ function SlotService.start()
 					DeathPenalty.apply(dead, Layers.layerAt(character:GetPivot().Position.Y))
 				end
 				task.delay(AccountConfig.RESPAWN_DELAY, function()
-					local slot = SlotService.getActiveCharacter(player)
-					if player.Parent == Players and slot ~= nil then
-						pcall(loadCharacter, player, slot)
+					-- Nieudane ładowanie ciała (np. błąd HTTP przy awatarze) zostawiałoby gracza bez postaci do końca sesji.
+					for attempt = 1, RESPAWN_RETRIES do
+						local slot = SlotService.getActiveCharacter(player)
+						if player.Parent ~= Players or slot == nil then
+							return
+						end
+						local ok, err = pcall(loadCharacter, player, slot)
+						if ok then
+							return
+						end
+						warn(`[SlotService] odrodzenie {player.Name}, próba {attempt}/{RESPAWN_RETRIES}: {err}`)
+						task.wait(2 * attempt)
 					end
 				end)
 			end)

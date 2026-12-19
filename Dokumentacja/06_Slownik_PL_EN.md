@@ -164,6 +164,7 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | Kryształ mocy (Rubinowy / Szafirowy / Topazowy / Krwawy / Pusty / Paszczy) | Power Crystal (Ruby / Sapphire / Topaz / Blood / Hollow / Maw) |
 | Trwałość | Durability |
 | Głód / Pragnienie | Hunger / Thirst |
+| W walce (znacznik) | In combat |
 | Bukłak | Waterskin |
 | Napar Kotwicy | Anchor Draught |
 | Głodny / Spragniony (statusy) | Hungry / Thirsty |

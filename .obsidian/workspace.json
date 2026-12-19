@@ -190,20 +190,20 @@
   },
   "active": "dd8122541c12d933",
   "lastOpenFiles": [
+    "src/server/Services/SurvivalService.luau",
+    "src/shared/Util/SurvivalRules.luau",
+    "src/shared/Config/Survival.luau",
+    "src/shared/Util/StatMods.luau",
+    "src/shared/Config/StatSources.luau",
     "src/client/Controllers/HudController.luau.tmp.21420.5bf56f52a8eb",
     "src/client/Controllers/CombatController.luau",
     "src/client/Controllers/CombatController.luau.tmp.21420.0ba10918549d",
     "src/server/Services/CombatService.luau",
     "src/server/Services/CombatService.luau.tmp.21420.4b46dd89a6dc",
     "src/shared/Util/CombatRules.luau",
-    "src/shared/Util/CombatRules.luau.tmp.21420.9e0afb755167",
-    "src/shared/Config/Combat.luau.tmp.21420.cdcfef05cd26",
     "Dokumentacja/01_Swiat_i_Otchlan.md",
     "Dokumentacja/02_Walka_i_Implanty.md",
     "Dokumentacja/00_Aktualny_Cel.md",
-    "src/shared/Util/SkillRules.luau",
-    "src/shared/Util/SkillRules.luau.tmp.21420.2865dff07753",
-    "src/shared/Config/SkillTree.luau",
     "Dokumentacja/05_Drzewko_Umiejetnosci.md"
   ]
 }

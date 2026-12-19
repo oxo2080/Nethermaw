@@ -3,10 +3,14 @@
 -- Inne serwisy (walka, zadania, odkrycia) tylko wołają XpService.award — tu jest jedyne miejsce, które zmienia xp/level.
 -- Stan dla HUD idzie atrybutami gracza (Level, Xp, XpToNext, SkillPoints): replikują się same, jak CombatTagUntil.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Levels = require(ReplicatedStorage.Shared.Util.Levels)
+local Layers = require(ReplicatedStorage.Shared.Config.Layers)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local StatMods = require(ReplicatedStorage.Shared.Util.StatMods)
+local CombatService = require(script.Parent.CombatService)
 local SlotService = require(script.Parent.SlotService)
 
 local XpService = {}
@@ -35,12 +39,25 @@ function XpService.award(player: Player, amount: number, layer: number?): number
 		return 0
 	end
 	local multiplier = if layer ~= nil then Progression.LayerXpMultiplier[layer] or 1 else 1
-	local gained = Levels.addXp(character, math.floor(amount * multiplier))
+	local gained = Levels.addXp(character, math.floor(amount * multiplier * StatMods.multiplier(character, "XPGain")))
 	XpService.sync(player)
 	return gained
 end
 
+-- Potwór z atrybutem XpReward (ustawia go serwer przy tworzeniu potwora) daje XP graczowi, który zadał ostatni cios.
+-- Gracze nie dają XP za zabicie gracza; warstwa liczy się z miejsca śmierci potwora.
+local function onKill(model: Model, attacker: Player?)
+	local reward = model:GetAttribute("XpReward")
+	if attacker == nil or typeof(reward) ~= "number" or Players:GetPlayerFromCharacter(model) ~= nil then
+		return
+	end
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local layer = if root ~= nil and root:IsA("BasePart") then Layers.layerAt(root.Position.Y) else nil
+	XpService.award(attacker, reward, layer)
+end
+
 function XpService.init()
+	CombatService.onKill(onKill)
 	SlotService.onSlotStarted(function(player)
 		XpService.sync(player)
 	end)
