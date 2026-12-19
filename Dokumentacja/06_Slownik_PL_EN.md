@@ -12,6 +12,8 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | Krawędź (miasto) | The Brink |
 | Gildia | the Guild |
 | Obozowisko | Camp |
+| Zużycie ubrania / rozdarcia | Clothing wear / tears |
+| Torba przy pasie | Belt pouch |
 | Graj / Sloty / Nowa postać | Play / Slots / New Character |
 | Wybierz / Dostosuj (postać) | Select / Customize |
 | Spin wariantu / Przelosuj | Variant spin / Reroll |
@@ -83,6 +85,8 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | Kamień Bestii | Heartstone |
 | Linia (Bestiokrwiści): Wilcza / Kocia / Niedźwiedzia / Gadzia / Ptasia | Lineage: Lupine / Feline / Ursine / Reptilian / Avian |
 | Linia (Chitynici): Żukowa / Modliszkowa / Pajęcza / Ćmia | Lineage: Beetle / Mantis / Spider / Moth |
+| Akcesoria linii (krok kreatora) / miejsca: Twarz, Głowa, Szyja, Plecy, Pas | Traits / Face, Head, Neck, Back, Waist |
+| Zestawy: Złota lamia, Śnieżna harpia, Morska harpia, Skaryt, Jelonek, Modliszka, Modliszka storczykowa, Tkacz, Ćma żałobna | Sets (gra pokazuje tylko nazwy elementów: Forked Tongue, Diadem, Wings, Sickles, Antennae…) |
 | Wariant | Variant |
 | Rzadkość: Pospolity / Niepospolity / Rzadki / Legendarny | Common / Uncommon / Rare / Legendary |
 | Ścieżka przemiany | Ascension Path |

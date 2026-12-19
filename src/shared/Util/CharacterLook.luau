@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local Appearance = require(ReplicatedStorage.Shared.Config.Appearance)
 local FaceTextures = require(ReplicatedStorage.Shared.Config.FaceTextures)
+local RacePieces = require(ReplicatedStorage.Shared.Config.RacePieces)
+local RaceSets = require(ReplicatedStorage.Shared.Config.RaceSets)
 local TraitMeshes = require(ReplicatedStorage.Shared.Config.TraitMeshes)
 local PackedColor = require(ReplicatedStorage.Shared.Util.PackedColor)
 
@@ -28,6 +30,7 @@ export type Look = {
 	brows: number?,
 	nose: number?,
 	mouth: number,
+	traitParts: { number }?, -- akcesoria linii (Config/RaceSets): numer opcji w każdym miejscu; brak = pierwsze opcje
 	headParts: { number }?, -- głowa 3D (Looks.headFor): numer opcji w każdym slocie; brak = pierwsze opcje
 	outfit: string?,
 	gender: string?, -- Appearance.Genders; "Male" = męska wersja oczu (bez rzęs i kreski)
@@ -474,7 +477,43 @@ function CharacterLook.apply(model: Model, look: Look)
 			end
 		end
 	end
+	-- Akcesoria linii (Config/RaceSets, modele z Assets/RacePieces): zestaw wybiera wariant, opcje gracza to traitParts.
+	-- Gdy szablonów brakuje (paczka niewgrana), zostają stare cechy linii.
+	local racePieces = assets and assets:FindFirstChild("RacePieces")
+	local line = if look.lineage ~= nil then RaceSets.Lines[look.lineage] else nil
+	local usePieces = line ~= nil and racePieces ~= nil
+	if line ~= nil and racePieces ~= nil then
+		for i, slotDef in line.slots do
+			local mesh = RaceSets.pieceFor(look.lineage, look.variant, i, look.traitParts and look.traitParts[i] or 1)
+			if mesh == nil then
+				continue -- opcja „brak”
+			end
+			local meta = RacePieces[mesh]
+			local part = model:FindFirstChild(slotDef.part)
+			local template = racePieces:FindFirstChild(mesh)
+			if not (meta and part and part:IsA("BasePart") and template and template:IsA("MeshPart")) then
+				warn(`[CharacterLook] brak szablonu akcesorium Assets/RacePieces/{mesh} albo części {slotDef.part}`)
+				usePieces = false
+				continue
+			end
+			local piece = template:Clone()
+			piece.Anchored = false -- przytwierdzone akcesorium zamraża całą postać (błąd z 2026-12-17)
+			piece.CanCollide = false
+			piece.CanTouch = false
+			piece.Massless = true
+			piece.Size = meta.size -- rozmiar w studach niezależnie od skali importu
+			piece.CFrame = part.CFrame * CFrame.new(slotDef.attach + meta.center) * MESH_IMPORT_TURN
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = part
+			weld.Part1 = piece
+			weld.Parent = piece
+			piece.Parent = folder
+		end
+	end
 	for _, id in { look.race, look.lineage, look.variant } do
+		if usePieces and id == look.lineage then
+			continue -- cechy linii zastąpiły akcesoria
+		end
 		local meshes = if id ~= nil then TraitMeshes.Traits[id] else nil
 		if meshes then
 			local ok = true

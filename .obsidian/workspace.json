@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Dokumentacja/02_Walka_i_Implanty.md",
+                "file": "Dokumentacja/07_Modele_Pytania.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "02_Walka_i_Implanty"
+              "title": "07_Modele_Pytania"
             }
           }
         ]
@@ -190,19 +190,30 @@
   },
   "active": "dd8122541c12d933",
   "lastOpenFiles": [
-    "src/server/Services/SurvivalService.luau",
-    "src/shared/Util/SurvivalRules.luau",
-    "src/shared/Config/Survival.luau",
-    "src/shared/Util/StatMods.luau",
-    "src/shared/Config/StatSources.luau",
-    "src/client/Controllers/HudController.luau.tmp.21420.5bf56f52a8eb",
-    "src/client/Controllers/CombatController.luau",
-    "src/client/Controllers/CombatController.luau.tmp.21420.0ba10918549d",
-    "src/server/Services/CombatService.luau",
-    "src/server/Services/CombatService.luau.tmp.21420.4b46dd89a6dc",
-    "src/shared/Util/CombatRules.luau",
-    "Dokumentacja/01_Swiat_i_Otchlan.md",
+    "Dokumentacja/08_Claude_Grafika_V2.md",
+    "Modele/Nethermaw_V2/interface.ps1",
+    "Modele/Nethermaw_V2/verify.cjs",
+    "Modele/Nethermaw_V2/Motion/Wings.mp4",
+    "Modele/Nethermaw_V2/Motion/list.txt",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0047.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0045.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0043.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0041.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0039.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0037.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0035.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0033.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0031.png",
+    "Modele/Nethermaw_V2/Motion/frames/wing_0029.png",
+    "Modele/Nethermaw_V2/Motion/frames",
+    "Modele/Nethermaw_V2/UI",
+    "Modele/Nethermaw_V2/ui.cjs",
+    "Modele/Nethermaw_V2/Gear/Equipment_Wings.glb",
+    "Modele/Nethermaw_V2/Gear/Equipment.glb",
+    "Modele/Nethermaw_V2/Gear",
     "Dokumentacja/02_Walka_i_Implanty.md",
+    "Dokumentacja/07_Modele_Pytania.md",
+    "Dokumentacja/01_Swiat_i_Otchlan.md",
     "Dokumentacja/00_Aktualny_Cel.md",
     "Dokumentacja/05_Drzewko_Umiejetnosci.md"
   ]

@@ -570,31 +570,15 @@ local Looks = {
 	DefaultHair = { Female = 5, Male = 1 },
 }
 
--- Paleta skóry rasy (niektóre rasy mają własną).
--- Linie z głową 3D mają własną paletę „skóry” (pancerz, łuski, pióra) — barwi ciało i czaszkę głowy.
-local HEAD_PALETTES: { [string]: { Color3 } } = {
-	Mantis = { rgb(120, 170, 70), rgb(95, 145, 60), rgb(150, 180, 90), rgb(170, 150, 80), rgb(90, 110, 60) },
-	Beetle = { rgb(70, 55, 45), rgb(45, 60, 85), rgb(60, 90, 60), rgb(120, 40, 35), rgb(30, 30, 35) },
-	Spider = { rgb(60, 50, 45), rgb(40, 36, 40), rgb(110, 85, 60), rgb(80, 60, 90), rgb(150, 130, 100) },
-	Moth = { rgb(200, 190, 165), rgb(170, 150, 120), rgb(140, 125, 110), rgb(220, 215, 205), rgb(120, 100, 90) },
-	Reptilian = { rgb(80, 120, 70), rgb(110, 130, 60), rgb(60, 100, 90), rgb(150, 120, 70), rgb(90, 80, 60) },
-	Avian = { rgb(120, 85, 60), rgb(60, 55, 60), rgb(200, 195, 185), rgb(160, 110, 60), rgb(70, 90, 110) },
-}
-
-function Looks.skinPalette(raceId: string?, lineage: string?): { Color3 }
-	if lineage ~= nil and HEAD_PALETTES[lineage] ~= nil then
-		return HEAD_PALETTES[lineage]
-	end
+-- Paleta skóry zależy od rasy (niektóre rasy mają własną). Linie z zestawami akcesoriów (Config/RaceSets) mają zwykłą skórę rasy.
+function Looks.skinPalette(raceId: string?, _lineage: string?): { Color3 }
 	return if raceId ~= nil and SKIN_PALETTES[raceId] ~= nil then SKIN_PALETTES[raceId] else DEFAULT_SKIN
 end
 
--- Głowa 3D zamiast ludzkiej (decyzja 2026-12-17): Chitynici (każda linia), Gadzia i Ptasia linia, Kryształowcy.
+-- Głowa 3D zamiast ludzkiej (decyzja 2026-12-17): zostali tylko Kryształowcy. Chitynici, Gadzia i Ptasia linia od 2026-12-19
+-- noszą zwykłą twarz i fryzury plus akcesoria z Config/RaceSets (paczka „Relikty popiołu II”).
 -- Te postacie nie mają twarzy z tekstur ani włosów; opcje głowy = TraitMeshes.Heads[id].slots (appearance.headParts).
-local HEAD_LINEAGES = { Mantis = true, Beetle = true, Spider = true, Moth = true, Reptilian = true, Avian = true }
-function Looks.headFor(raceId: string?, lineage: string?): string?
-	if lineage ~= nil and HEAD_LINEAGES[lineage] then
-		return lineage
-	end
+function Looks.headFor(raceId: string?, _lineage: string?): string?
 	if raceId == "Crystalkin" then
 		return raceId
 	end

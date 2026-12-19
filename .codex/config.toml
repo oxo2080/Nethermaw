@@ -1,0 +1,16 @@
+[mcp_servers.Roblox_Studio]
+command = "cmd.exe"
+args = [
+    "/c",
+    'cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat',
+]
+
+[mcp_servers.blockbench]
+url = "http://localhost:3000/bb-mcp"
+
+[mcp_servers.photopea]
+command = "npx"
+args = [
+    "-y",
+    "photopea-mcp-server",
+]

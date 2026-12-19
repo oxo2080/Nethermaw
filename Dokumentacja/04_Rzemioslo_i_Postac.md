@@ -119,6 +119,12 @@ Otwiera się z karty z plusem („New character”).
 | **Kolor skóry** | paleta ~10 odcieni | Rasy mogą mieć własne palety (np. Kryształowcy). |
 | **Ubrania startowe** | 4 zestawy: Rekrut Gildii, Zbieracz, Czeladnik Kowala, Uczeń Alchemika | Czysto kosmetyczne + 1 przedmiot startowy (patrz niżej). Brak bonusów statystyk. |
 
+### Wygląd i uszkodzenia ubrania (decyzja 2026-12-19, do wdrożenia)
+
+Klasyczne koszule i spodnie R6 zachowują gładkie cieniowanie. Otrzymane obrażenia zostawiają na materiale stopniowo powiększające się, schodkowe rozdarcia. Na tułowiu widać podszewkę, na rękawach i kolanach mogą powstać prześwity. To efekt wizualny, niezależny od trwałości pancerza i utraty kończyn. **Leczenie HP nie naprawia stroju. Dopiero ukończony odpoczynek przy ognisku lub odrodzenie przywraca stan początkowy.** W paczce są cztery stany 0–3. Propozycja progów i testy w [[08_Claude_Grafika_V2]].
+
+Aktualny kierunek dla akcesoriów z „Reliktów popiołu II” zastępuje historyczny opis pełnych głów z 17 grudnia w objętych liniach. Zostają twarz i włosy, a pełną głowę zachowują Kryształowcy. Skrzydła harpii i ćmy, sterówki i ogon lamii mają docelowo 85% dawnej skali. Wysokie ozdoby mają krótsze końcówki. Skrzydła lekko składają się w biegu i walce, rozchylają przy skoku. Nie dają lotu. Styl low poly z subtelnymi detalami voxelowymi.
+
 ### Zestaw startowy wg ubrania
 
 | Zestaw | Przedmiot startowy |

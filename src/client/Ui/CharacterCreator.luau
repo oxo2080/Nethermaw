@@ -15,6 +15,7 @@ local Products = require(ReplicatedStorage.Shared.Config.Products)
 local Burdens = require(ReplicatedStorage.Shared.Config.Burdens)
 local Appearance = require(ReplicatedStorage.Shared.Config.Appearance)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
+local RaceSets = require(ReplicatedStorage.Shared.Config.RaceSets)
 local TraitMeshes = require(ReplicatedStorage.Shared.Config.TraitMeshes)
 local CharacterLook = require(ReplicatedStorage.Shared.Util.CharacterLook)
 local PackedColor = require(ReplicatedStorage.Shared.Util.PackedColor)
@@ -85,6 +86,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		nose = 1,
 		mouth = 1,
 		headParts = {} :: { number }, -- opcje głowy 3D (rasy z Looks.headFor); poza zakresem = pierwsza opcja
+		traitParts = {} :: { number }, -- opcje akcesoriów linii (Config/RaceSets); poza zakresem = pierwsza opcja
 		outfit = nil :: string?,
 		name = "",
 	}
@@ -102,6 +104,22 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		for i, slot in head.slots do
 			local k = state.headParts[i]
 			parts[i] = if k and slot.options[k] then k else 1
+		end
+		return parts
+	end
+	-- Zestaw akcesoriów bieżącej linii (nil = linia bez akcesoriów) i wybrane opcje przycięte do jego miejsc
+	local function currentLine(): RaceSets.Line?
+		return if state.lineage ~= nil then RaceSets.Lines[state.lineage] else nil
+	end
+	local function traitParts(): { number }?
+		local line = currentLine()
+		if line == nil then
+			return nil
+		end
+		local parts = {}
+		for i, slotDef in line.slots do
+			local k = state.traitParts[i]
+			parts[i] = if k and k >= 1 and k <= RaceSets.optionCount(slotDef) then k else 1
 		end
 		return parts
 	end
@@ -138,6 +156,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			state.nose = look.nose or 1
 			state.mouth = look.mouth
 			state.headParts = table.clone(look.headParts or {})
+			state.traitParts = table.clone(look.traitParts or {})
 			state.outfit = look.outfit
 		end
 	end
@@ -278,6 +297,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			nose = state.nose,
 			mouth = state.mouth,
 			headParts = headParts(),
+			traitParts = traitParts(),
 			outfit = state.outfit,
 			gender = Appearance.Genders[state.gender],
 		}
@@ -301,6 +321,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			state.nose,
 			look.mouth,
 			table.concat(look.headParts or {}, ","),
+			table.concat(look.traitParts or {}, ","),
 		}, "|")
 		if key ~= builtLook then
 			builtLook = key
@@ -379,16 +400,19 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 
 	-- ── Kroki ──────────────────────────────────────────────────────────────
 	local function steps(): { string }
+		local hasTraits = currentLine() ~= nil
 		if custom then
-			return { "Appearance", "Variant" }
+			return if hasTraits then { "Appearance", "Traits", "Variant" } else { "Appearance", "Variant" }
 		end
 		local list = { "Race" }
 		local race = state.race and Races.ById[state.race]
 		if race and race.lineages then
 			table.insert(list, "Lineage")
 		end
-		for _, name in { "Variant", "Burdens", "Appearance", "Outfit", "Name", "Confirm" } do
-			table.insert(list, name)
+		for _, name in { "Variant", "Burdens", "Appearance", "Traits", "Outfit", "Name", "Confirm" } do
+			if name ~= "Traits" or hasTraits then
+				table.insert(list, name)
+			end
 		end
 		return list
 	end
@@ -794,6 +818,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		for i, id in race.lineages or {} do
 			optionButton(Strings.Lineages[id].name, i, state.lineage == id, function()
 				state.lineage = id
+				state.traitParts = {} -- inna linia = inne miejsca na akcesoria
 				state.skinTone = math.min(state.skinTone, #Looks.skinPalette(state.race, id))
 				refresh()
 				setDetails(Strings.Lineages[id].name, { { "", Strings.Lineages[id].passive } })
@@ -982,6 +1007,27 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			refresh()
 		end)
 		setDetails(C.Steps.Appearance, { { "", C.AppearanceHint } })
+	end
+
+	renderers.Traits = function()
+		local line = currentLine()
+		if line == nil then
+			return
+		end
+		local L = Strings.Looks
+		local parts = traitParts() :: { number }
+		for i, slotDef in line.slots do
+			local names = {}
+			for _, optionId in slotDef.options do
+				table.insert(names, (L.PieceOptions :: any)[optionId])
+			end
+			table.insert(names, Strings.Menu.None) -- ostatnia opcja: bez elementu
+			cycler((L.PieceSlots :: any)[slotDef.id], i, names, parts[i], function(k)
+				state.traitParts = parts
+				state.traitParts[i] = k
+			end)
+		end
+		setDetails(C.Steps.Traits, { { "", C.TraitsHint } })
 	end
 
 	renderers.Outfit = function()
@@ -1213,6 +1259,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			nose = state.nose,
 			mouth = state.mouth,
 			headParts = headParts(),
+			traitParts = traitParts(),
 		}
 	end
 

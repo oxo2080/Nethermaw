@@ -9,6 +9,7 @@ local Burdens = require(ReplicatedStorage.Shared.Config.Burdens)
 local Appearance = require(ReplicatedStorage.Shared.Config.Appearance)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local PackedColor = require(ReplicatedStorage.Shared.Util.PackedColor)
+local RaceSets = require(ReplicatedStorage.Shared.Config.RaceSets)
 local TraitMeshes = require(ReplicatedStorage.Shared.Config.TraitMeshes)
 
 export type Choices = {
@@ -20,6 +21,7 @@ export type Choices = {
 	hair: number,
 	hair2: number, -- 0 = bez drugiej fryzury
 	headParts: { number }?, -- tylko rasy z głową 3D (Looks.headFor)
+	traitParts: { number }?, -- tylko linie z zestawami akcesoriów (RaceSets.Lines)
 	hairColor: number,
 	hairCustom: number?,
 	face: number,
@@ -46,6 +48,7 @@ export type AppearanceChoices = {
 	hair: number,
 	hair2: number, -- 0 = bez drugiej fryzury
 	headParts: { number }?, -- tylko rasy z głową 3D (Looks.headFor)
+	traitParts: { number }?, -- tylko linie z zestawami akcesoriów (RaceSets.Lines)
 	hairColor: number,
 	hairCustom: number?,
 	face: number,
@@ -86,6 +89,33 @@ local function validateHeadParts(value: unknown, headId: string?): (boolean, { n
 	return true, parts
 end
 
+-- Akcesoria linii (RaceSets): numer opcji w każdym miejscu linii (ostatnia opcja = brak). Brak pola = pierwsze opcje (stare zapisy).
+local function validateTraitParts(value: unknown, lineage: string?): (boolean, { number }?)
+	local line = if lineage ~= nil then RaceSets.Lines[lineage] else nil
+	if value == nil then
+		return true, nil
+	end
+	if line == nil or typeof(value) ~= "table" then
+		return false, nil
+	end
+	local count = 0
+	for _ in value :: { [any]: any } do
+		count += 1
+	end
+	if count ~= #line.slots then
+		return false, nil
+	end
+	local parts: { number } = {}
+	for i, slotDef in line.slots do
+		local v = (value :: { [any]: any })[i]
+		if not isIndex(v, RaceSets.optionCount(slotDef)) then
+			return false, nil
+		end
+		parts[i] = v
+	end
+	return true, parts
+end
+
 -- Paleta skóry zależy od rasy (Looks.skinPalette), opcje głowy 3D od rasy i linii (Looks.headFor).
 function CharacterChoices.validateAppearance(payload: unknown, raceId: string?, lineage: string?): AppearanceChoices?
 	if typeof(payload) ~= "table" then
@@ -93,8 +123,10 @@ function CharacterChoices.validateAppearance(payload: unknown, raceId: string?, 
 	end
 	local p = payload :: { [any]: any }
 	local headOk, headParts = validateHeadParts(p.headParts, Looks.headFor(raceId, lineage))
+	local traitsOk, traitParts = validateTraitParts(p.traitParts, lineage)
 	if
 		not headOk
+		or not traitsOk
 		or not isIndex(p.gender, #Appearance.Genders)
 		or not isIndex(p.skinTone, #Looks.skinPalette(raceId, lineage))
 		or not isIndex(p.hair, #Looks.Hairstyles)
@@ -118,6 +150,7 @@ function CharacterChoices.validateAppearance(payload: unknown, raceId: string?, 
 		hair = p.hair,
 		hair2 = p.hair2 or 0,
 		headParts = headParts,
+		traitParts = traitParts,
 		hairColor = p.hairColor,
 		hairCustom = p.hairCustom,
 		face = p.face,
@@ -198,6 +231,7 @@ function CharacterChoices.validate(payload: unknown): Choices?
 		hair = look.hair,
 		hair2 = look.hair2,
 		headParts = look.headParts,
+		traitParts = look.traitParts,
 		hairColor = look.hairColor,
 		hairCustom = look.hairCustom,
 		face = look.face,
@@ -285,22 +319,22 @@ function CharacterChoices.selfTest(): number
 		{ with({ race = "Florakin", skinTone = 6 }, "lineage"), false },
 		{ with({ outfit = "King" }), false },
 		{ with({ headParts = { 1 } }), false }, -- Feline nie ma głowy 3D
-		{ with({ race = "Insectoid", lineage = "Mantis" }), false }, -- głowa 3D wymaga headParts
-		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1, 1 } }), true },
-		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 3, 3, 3, 3 } }), true },
-		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1 } }), false }, -- za mało slotów
-		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1, 1, 1 } }), false },
-		{
-			with({
-				race = "Insectoid",
-				lineage = "Mantis",
-				headParts = { #TraitMeshes.Heads.Mantis.slots[1].options + 1, 1, 1, 1 },
-			}),
-			false,
-		}, -- poza listą oczu
-		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1, 0.5 } }), false },
+		{ with({ race = "Insectoid", lineage = "Mantis" }), true }, -- zestaw akcesoriów: brak pola = pierwsze opcje
+		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1, 1 } }), false }, -- Mantis nie ma już głowy 3D
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 1, 1 } }), true },
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 2, 2, 3, 2 } }), true }, -- ostatnie opcje = brak
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 3, 1, 1, 1 } }), false }, -- Head ma 2 opcje
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 4, 1 } }), false }, -- Back ma 3 opcje
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 1 } }), false }, -- za mało miejsc
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 1, 1, 1 } }), false },
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 1, 0.5 } }), false },
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 0 / 0, 1 } }), false },
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = "1" }), false },
 		-- selene: allow(mixed_table) -- celowo: zła tabela od klienta
-		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1, x = 1 } }), false },
+		{ with({ race = "Insectoid", lineage = "Mantis", traitParts = { 1, 1, 1, x = 1 } }), false },
+		{ with({ traitParts = { 1 } }), false }, -- Feline nie ma zestawu akcesoriów
+		{ with({ race = "Beastkin", lineage = "Avian", traitParts = { 2, 2, 2, 2 } }), true },
+		{ with({ race = "Beastkin", lineage = "Reptilian", traitParts = { 1, 1, 1, 1 } }), true },
 		{ with({ race = "Crystalkin", headParts = { 2, 4, 3 } }, "lineage"), true },
 		{ with({ race = "Crystalkin", headParts = "1" }, "lineage"), false },
 		{ "nope", false },

@@ -10,6 +10,7 @@ export type Appearance = {
 	hairColor: number,
 	hairCustom: number?, -- własny kolor 0xRRGGBB (od 2026-12-15)
 	hair2: number?, -- druga fryzura nałożona na pierwszą (od 2026-12-16; brak / 0 = bez)
+	traitParts: { number }?, -- akcesoria linii (Config/RaceSets): numer opcji w każdym miejscu; nil = pierwsze opcje (od 2026-12-19)
 	headParts: { number }?, -- głowa 3D (Looks.headFor): numer opcji w każdym slocie TraitMeshes.Heads[id].slots; nil u ras z ludzką twarzą
 	face: number, -- znak 1
 	mark2: number?, -- znak 2 (od 2026-12-15; brak = 1)
