@@ -1,5 +1,5 @@
 --!strict
--- Jedno miejsce z nazwami RemoteFunction. Tworzy je tylko serwer (CLAUDE.md §4), klient na nie czeka.
+-- Jedno miejsce z nazwami RemoteFunction i RemoteEvent. Tworzy je tylko serwer (CLAUDE.md §4), klient na nie czeka.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -20,6 +20,12 @@ Remotes.Names = table.freeze({
 	BuySpins = "BuySpins",
 	UnlockSkill = "UnlockSkill",
 	GetSkillTree = "GetSkillTree",
+})
+
+-- Zdarzenia walki: klient wysyła intencje (CombatAction), serwer odsyła wynik i polecenia ruchu (CombatFeedback).
+Remotes.Events = table.freeze({
+	CombatAction = "CombatAction",
+	CombatFeedback = "CombatFeedback",
 })
 
 local function serverFolder(): Instance
@@ -46,6 +52,21 @@ function Remotes.getFunction(name: string): RemoteFunction
 		return remote :: RemoteFunction
 	end
 	return ReplicatedStorage:WaitForChild(FOLDER_NAME):WaitForChild(name) :: RemoteFunction
+end
+
+function Remotes.getEvent(name: string): RemoteEvent
+	if RunService:IsServer() then
+		local folder = serverFolder()
+		local remote = folder:FindFirstChild(name)
+		if remote == nil then
+			local created = Instance.new("RemoteEvent")
+			created.Name = name
+			created.Parent = folder
+			return created
+		end
+		return remote :: RemoteEvent
+	end
+	return ReplicatedStorage:WaitForChild(FOLDER_NAME):WaitForChild(name) :: RemoteEvent
 end
 
 return Remotes

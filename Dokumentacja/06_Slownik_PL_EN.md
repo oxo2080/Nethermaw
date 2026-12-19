@@ -102,6 +102,8 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | Postura / Złamanie Gardy | Posture / Guard Break |
 | Krytyk | Critical |
 | Rytm / Odrzut | Rhythm / Repel |
+| Złamanie Gardy | Guard Break |
+| Stamina | Stamina |
 | Zabójczy Cios | Backstab |
 | Glify ostrzegawcze | Warning Glyphs |
 | Powalenie / Noś / Dobij | Downed / Carry / Execute |

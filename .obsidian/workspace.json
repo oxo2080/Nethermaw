@@ -190,18 +190,20 @@
   },
   "active": "dd8122541c12d933",
   "lastOpenFiles": [
+    "src/client/Controllers/HudController.luau.tmp.21420.5bf56f52a8eb",
+    "src/client/Controllers/CombatController.luau",
+    "src/client/Controllers/CombatController.luau.tmp.21420.0ba10918549d",
+    "src/server/Services/CombatService.luau",
+    "src/server/Services/CombatService.luau.tmp.21420.4b46dd89a6dc",
+    "src/shared/Util/CombatRules.luau",
+    "src/shared/Util/CombatRules.luau.tmp.21420.9e0afb755167",
+    "src/shared/Config/Combat.luau.tmp.21420.cdcfef05cd26",
     "Dokumentacja/01_Swiat_i_Otchlan.md",
     "Dokumentacja/02_Walka_i_Implanty.md",
     "Dokumentacja/00_Aktualny_Cel.md",
     "src/shared/Util/SkillRules.luau",
     "src/shared/Util/SkillRules.luau.tmp.21420.2865dff07753",
     "src/shared/Config/SkillTree.luau",
-    "src/shared/Config/SkillTree.luau.tmp.21420.81269b15064a",
-    "src/shared/Util/Levels.luau.tmp.21420.b43c2f918db9",
-    "src/shared/Util/Levels.luau",
-    "src/shared/Util/Levels.luau.tmp.21420.2e94afa0079c",
-    "src/shared/Config/Progression.luau",
-    "src/shared/Config/Progression.luau.tmp.21420.f26505d72856",
     "Dokumentacja/05_Drzewko_Umiejetnosci.md"
   ]
 }
