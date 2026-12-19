@@ -20,6 +20,7 @@ export type Choices = {
 	skinTone: number,
 	hair: number,
 	hair2: number, -- 0 = bez drugiej fryzury
+	coat: number, -- 0 = bez zmiany koloru kurtki
 	headParts: { number }?, -- tylko rasy z głową 3D (Looks.headFor)
 	traitParts: { number }?, -- tylko linie z zestawami akcesoriów (RaceSets.Lines)
 	hairColor: number,
@@ -47,6 +48,7 @@ export type AppearanceChoices = {
 	skinTone: number,
 	hair: number,
 	hair2: number, -- 0 = bez drugiej fryzury
+	coat: number, -- 0 = bez zmiany koloru kurtki
 	headParts: { number }?, -- tylko rasy z głową 3D (Looks.headFor)
 	traitParts: { number }?, -- tylko linie z zestawami akcesoriów (RaceSets.Lines)
 	hairColor: number,
@@ -131,6 +133,7 @@ function CharacterChoices.validateAppearance(payload: unknown, raceId: string?, 
 		or not isIndex(p.skinTone, #Looks.skinPalette(raceId, lineage))
 		or not isIndex(p.hair, #Looks.Hairstyles)
 		or not (p.hair2 == nil or p.hair2 == 0 or isIndex(p.hair2, #Looks.Hairstyles))
+		or not (p.coat == nil or p.coat == 0 or isIndex(p.coat, #Appearance.CoatTints))
 		or not isIndex(p.hairColor, #Appearance.HairColors)
 		or not isIndex(p.face, #Looks.Marks)
 		or not isIndex(p.mark2, #Looks.Marks)
@@ -149,6 +152,7 @@ function CharacterChoices.validateAppearance(payload: unknown, raceId: string?, 
 		skinTone = p.skinTone,
 		hair = p.hair,
 		hair2 = p.hair2 or 0,
+		coat = p.coat or 0,
 		headParts = headParts,
 		traitParts = traitParts,
 		hairColor = p.hairColor,
@@ -230,6 +234,7 @@ function CharacterChoices.validate(payload: unknown): Choices?
 		skinTone = look.skinTone,
 		hair = look.hair,
 		hair2 = look.hair2,
+		coat = look.coat,
 		headParts = look.headParts,
 		traitParts = look.traitParts,
 		hairColor = look.hairColor,
@@ -318,6 +323,10 @@ function CharacterChoices.selfTest(): number
 		{ with({ race = "Florakin", skinTone = 5 }, "lineage"), true }, -- własna paleta: 5 odcieni
 		{ with({ race = "Florakin", skinTone = 6 }, "lineage"), false },
 		{ with({ outfit = "King" }), false },
+		{ with({ coat = 6 }), true },
+		{ with({ coat = 0 }), true },
+		{ with({ coat = 7 }), false },
+		{ with({ coat = 1.5 }), false },
 		{ with({ headParts = { 1 } }), false }, -- Feline nie ma głowy 3D
 		{ with({ race = "Insectoid", lineage = "Mantis" }), true }, -- zestaw akcesoriów: brak pola = pierwsze opcje
 		{ with({ race = "Insectoid", lineage = "Mantis", headParts = { 1, 1, 1, 1 } }), false }, -- Mantis nie ma już głowy 3D

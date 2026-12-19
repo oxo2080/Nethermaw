@@ -33,6 +33,17 @@ return table.freeze({
 		Color3.fromRGB(60, 180, 170),
 	}),
 
+	-- Kolor kurtki (Coat; Modele/Living_R6, 2026-12-19): mnożnik Shirt.Color3 na teksturze stroju. 0 / nil w zapisie = bez zmiany.
+	-- Kolejność jak w kreatorze od Codexa: Sea, Mulberry, Slate, Moss, Rust, Ink.
+	CoatTints = table.freeze({
+		Color3.fromRGB(190, 242, 255),
+		Color3.fromRGB(255, 184, 230),
+		Color3.fromRGB(217, 224, 255),
+		Color3.fromRGB(204, 255, 199),
+		Color3.fromRGB(255, 199, 166),
+		Color3.fromRGB(158, 158, 189),
+	}),
+
 	EyeColors = table.freeze({
 		Color3.fromRGB(70, 45, 30),
 		Color3.fromRGB(120, 80, 40),

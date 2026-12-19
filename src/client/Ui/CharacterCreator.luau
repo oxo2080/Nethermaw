@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local Strings = require(ReplicatedStorage.Shared.Config.Strings)
 local Races = require(ReplicatedStorage.Shared.Config.Races)
@@ -18,6 +19,8 @@ local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local RaceSets = require(ReplicatedStorage.Shared.Config.RaceSets)
 local TraitMeshes = require(ReplicatedStorage.Shared.Config.TraitMeshes)
 local CharacterLook = require(ReplicatedStorage.Shared.Util.CharacterLook)
+local PassiveMotion = require(ReplicatedStorage.Shared.Util.PassiveMotion)
+local Living = require(ReplicatedStorage.Shared.Config.Living)
 local PackedColor = require(ReplicatedStorage.Shared.Util.PackedColor)
 local PixelImage = require(ReplicatedStorage.Shared.Util.PixelImage)
 local UiTextures = require(ReplicatedStorage.Shared.Config.UiTextures)
@@ -35,7 +38,11 @@ export type Customize = {
 	reroll: () -> ActionResult,
 }
 
+-- Szkic kreatora nowej postaci (osobny dla każdego slotu): stan opcji i krok. Wariant-szkic trzyma serwer (account.variantDrafts).
+export type Snapshot = { state: { [string]: any }, step: number }
+
 export type Deps = {
+	restore: Snapshot?, -- szkic do przywrócenia (kreator nowej postaci); nil = od zera
 	create: ({ [string]: any }) -> ActionResult,
 	-- Wariant-szkic dla rasy (reroll = true zużywa spin). Losuje serwer.
 	draftVariant: (race: string, reroll: boolean) -> ActionResult,
@@ -58,9 +65,14 @@ local ZOOM_STEP = 0.34 -- jedno kółko myszy (0 = cała postać, 1 = twarz)
 local HEAD_DISTANCE = 7 -- odległość kamery przy pełnym przybliżeniu na głowę (FOV 30)
 local ZOOM_TWEEN = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
+local ConfirmDialog = require(script.Parent.ConfirmDialog)
+
 local CharacterCreator = {}
 
-export type Handle = { setSpins: (number) -> () }
+export type Handle = {
+	setSpins: (number) -> (),
+	snapshot: () -> Snapshot?, -- nil = nic wartego zapisania
+}
 
 function CharacterCreator.open(root: Frame, deps: Deps): Handle
 	for _, child in root:GetChildren() do
@@ -75,6 +87,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		skinTone = 1,
 		hair = Looks.DefaultHair.Male,
 		hair2 = 0, -- druga fryzura (0 = bez)
+		coat = 0, -- kolor kurtki (Appearance.CoatTints), 0 = bez zmiany
 		hairColor = 1,
 		hairCustom = nil :: number?, -- własny kolor z koła (PackedColor); nil = paleta
 		face = 1,
@@ -131,6 +144,9 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 	local fetching: { [string]: boolean } = {}
 	local spins = deps.spins
 	local lastRoll: string? = nil -- wynik ostatniego losowania (linia pod przyciskiem Roll)
+	local rolling = false -- trwa animowane losowanie: nawigacja zablokowana, przycisk Roll wyłączony
+	local stripSet: ((position: number) -> ())? = nil -- ustawia pasek losowania (0-based, ułamek = między nazwami)
+	local rollButton: TextButton? = nil
 	if custom then
 		local slot = custom.slot
 		local look = slot.appearance
@@ -145,6 +161,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			state.skinTone = math.min(look.skinTone, #Looks.skinPalette(slot.race, slot.raceLine))
 			state.hair = look.hair
 			state.hair2 = look.hair2 or 0
+			state.coat = look.coat or 0
 			state.hairColor = look.hairColor
 			state.hairCustom = look.hairCustom
 			state.face = look.face
@@ -274,7 +291,11 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 	local currentVariant: () -> string?
 	local ensureRig: () -> boolean
 	local paintRig: () -> ()
+	local motion: { PassiveMotion.Entry } = {} -- ruchome dekoracje ras (uszy, ogony, skrzydła…) animowane ręcznie w ViewportFrame
+	local motionStart = os.clock()
 	local builtLook = "" -- przebudowa tylko po zmianie wyglądu (obrót nie przebudowuje)
+	local initialLook: string? = nil -- wygląd z chwili otwarcia Customize (do pytania o odrzucenie zmian)
+	local exitCreator: () -> ()
 	function paintRig()
 		if currentVariant == nil or not ensureRig() or rig == nil then -- pierwsze malowanie robi refresh() (funkcje kroku są niżej)
 			return
@@ -286,6 +307,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			skinTone = state.skinTone,
 			hair = state.hair,
 			hair2 = state.hair2,
+			coat = state.coat,
 			hairColor = state.hairColor,
 			hairCustom = state.hairCustom,
 			face = state.face,
@@ -310,6 +332,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			look.skinTone,
 			look.hair,
 			state.hair2,
+			state.coat,
 			look.hairColor,
 			state.hairCustom or -1,
 			state.eyeCustom or -1,
@@ -327,6 +350,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			builtLook = key
 			rig:PivotTo(CFrame.identity)
 			CharacterLook.apply(rig, look)
+			motion = PassiveMotion.collect(rig, 0)
 		end
 		rig:PivotTo(CFrame.Angles(0, angle, 0))
 	end
@@ -1006,6 +1030,16 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			state.skinTone = i
 			refresh()
 		end)
+		-- Kolor kurtki: pierwsza komórka = bez zmiany, potem Sea, Mulberry, Slate, Moss, Rust, Ink.
+		sectionLabel(C.Coat, 14)
+		local coatColors: { Color3 } = { Color3.fromRGB(110, 110, 120) }
+		for _, tint in Appearance.CoatTints do
+			table.insert(coatColors, tint)
+		end
+		swatches(coatColors, #coatColors, state.coat + 1, 15, function(i)
+			state.coat = i - 1
+			refresh()
+		end)
 		setDetails(C.Steps.Appearance, { { "", C.AppearanceHint } })
 	end
 
@@ -1091,27 +1125,132 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		end)
 	end
 
+	-- Animowane losowanie (20_Zywe_R6.md): klient wysyła jedną intencję i czeka na wynik serwera; do tego czasu pasek nazw
+	-- kręci się ze stałą prędkością, a postać się obraca. Gdy wynik przyjdzie, pasek wyhamowuje (1 - (1 - t)^2.4) dokładnie na
+	-- wylosowanym wariancie, postać wraca do poprzedniego kąta i następuje błysk. Wynik, koszt i szanse liczy tylko serwer.
 	local function rollVariant()
 		local raceId = state.race
-		if sending or raceId == nil then
+		if sending or rolling or raceId == nil then
 			return
 		end
+		local race = Races.ById[raceId]
+		local n = #race.variants
+		local D = Living.Draw
 		sending = true
-		local result = if custom then custom.reroll() else deps.draftVariant(raceId, true)
-		sending = false
-		local rolled = if custom then (result.created and result.created.raceVariant) else result.variant
-		if not result.ok or rolled == nil then
-			deps.setStatus(result.message or Strings.Errors.TryAgain, true)
+		rolling = true
+		local button = rollButton
+		if button ~= nil and button.Parent ~= nil then
+			Theme.setEnabled(button, false)
+			button.Text = C.Rolling
+		end
+		local before = currentVariant()
+		local fromIndex = 1
+		for i, variant in race.variants do
+			if variant.id == before then
+				fromIndex = i
+			end
+		end
+		local result: ActionResult? = nil
+		task.spawn(function()
+			result = if custom then custom.reroll() else deps.draftVariant(raceId, true)
+		end)
+		local startAngle = angle
+		local position = fromIndex - 1
+		local startedAt = os.clock()
+		local last = startedAt
+		local function show()
+			local set = stripSet
+			if set ~= nil then
+				set(position)
+			end
+			paintRig()
+		end
+		-- Faza 1: czekamy na serwer.
+		while result == nil and os.clock() - startedAt < D.TimeoutSeconds do
+			RunService.RenderStepped:Wait()
+			if not root.Parent then
+				return
+			end
+			local now = os.clock()
+			local dt = now - last
+			last = now
+			position += D.SearchSpeed * dt
+			angle += D.SpinSpeed * dt
+			show()
+		end
+		local answer = result
+		local rolled: string? = nil
+		if answer ~= nil then
+			rolled = if custom then (answer.created and answer.created.raceVariant) else answer.variant
+		end
+		local toIndex = 1
+		for i, variant in race.variants do
+			if variant.id == rolled then
+				toIndex = i
+			end
+		end
+		if answer == nil or not answer.ok or rolled == nil then
+			-- błąd: wracamy do potwierdzonego stanu
+			angle = startAngle
+			position = fromIndex - 1
+			rolling = false
+			sending = false
+			show()
+			if root.Parent then
+				deps.setStatus(if answer ~= nil then answer.message else Strings.Errors.TryAgain, true)
+				refresh()
+			end
 			return
 		end
+		-- Faza 2: wyhamowanie na wyniku z serwera.
+		local duration = math.max(D.ScrollSeconds - (os.clock() - startedAt), D.MinDecelSeconds)
+		local target = math.ceil(position + D.SearchSpeed * duration / D.Ease)
+		while (target - (toIndex - 1)) % n ~= 0 do
+			target += 1
+		end
+		local fullTurn = 2 * math.pi
+		local angleFrom = angle
+		local angleTo = startAngle
+			+ fullTurn * math.ceil((angle + D.SpinSpeed * duration / D.Ease - startAngle) / fullTurn)
+		local positionFrom = position
+		local decelStart = os.clock()
+		repeat
+			RunService.RenderStepped:Wait()
+			if not root.Parent then
+				return
+			end
+			local u = math.min(1, (os.clock() - decelStart) / duration)
+			local k = 1 - (1 - u) ^ D.Ease
+			position = positionFrom + (target - positionFrom) * k
+			angle = angleFrom + (angleTo - angleFrom) * k
+			show()
+		until u >= 1
+		-- Prezentacja wyniku: nowy wygląd, błysk w kolorze rzadkości, napis pod przyciskiem.
 		if custom then
 			variantId = rolled
 		else
 			drafts[raceId] = rolled
 		end
 		lastRoll = rolled
-		spins = if result.account then result.account.variantSpins else spins - 1
+		spins = if answer.account then answer.account.variantSpins else spins - 1
 		deps.setStatus(nil)
+		rolling = false
+		sending = false
+		local info = Races.findVariant(rolled)
+		local flash = Instance.new("Frame")
+		flash.Name = "RollFlash"
+		flash.Size = UDim2.fromScale(1, 1)
+		flash.BorderSizePixel = 0
+		flash.BackgroundColor3 = if info then Theme.RarityColors[info.rarity] else Theme.Colors.Text
+		flash.BackgroundTransparency = 0.45
+		flash.ZIndex = 10
+		flash.Parent = viewport
+		TweenService
+			:Create(flash, TweenInfo.new(D.RevealSeconds, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+			:Play()
+		task.delay(D.RevealSeconds + 0.05, function()
+			flash:Destroy()
+		end)
 		refresh()
 	end
 
@@ -1181,9 +1320,86 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		end
 		text(details, string.format(C.Spins, spins), 0.045, 20, Theme.Colors.Muted)
 		-- Bez spinów Roll otwiera zakup najtańszej paczki (jeśli sklep jest dostępny).
+		-- Pasek losowania: nazwy wariantów rasy przewijają się w poziomie, środek = wybrany wariant.
+		local names: { string } = {}
+		local rarities: { string } = {}
+		local startIndex = 1
+		for i, variant in race.variants do
+			names[i] = Strings.Variants[variant.id].name
+			rarities[i] = variant.rarity
+			if variant.id == current then
+				startIndex = i
+			end
+		end
+		local count = #names
+		local strip = Instance.new("Frame")
+		strip.Name = "RollStrip"
+		strip.Size = UDim2.fromScale(1, 0.06)
+		strip.BackgroundColor3 = Theme.Colors.Panel
+		strip.BackgroundTransparency = 0.2
+		strip.BorderSizePixel = 0
+		strip.ClipsDescendants = true
+		strip.LayoutOrder = 19
+		local marker = Instance.new("Frame")
+		marker.Name = "Marker"
+		marker.AnchorPoint = Vector2.new(0.5, 0.5)
+		marker.Position = UDim2.fromScale(0.5, 0.5)
+		marker.Size = UDim2.fromScale(0.44, 1)
+		marker.BackgroundTransparency = 1
+		local markerStroke = Instance.new("UIStroke")
+		markerStroke.Color = Theme.Colors.Border
+		markerStroke.Thickness = 1
+		markerStroke.Parent = marker
+		marker.Parent = strip
+		local slots: { TextLabel } = {}
+		for k = 1, 5 do
+			local label = Instance.new("TextLabel")
+			label.Name = "Slot" .. tostring(k)
+			label.AnchorPoint = Vector2.new(0.5, 0.5)
+			label.Size = UDim2.fromScale(0.44, 1)
+			label.BackgroundTransparency = 1
+			label.FontFace = Theme.BodyFont
+			label.TextSize = 16
+			label.TextTruncate = Enum.TextTruncate.AtEnd
+			label.Parent = strip
+			slots[k] = label
+		end
+		stripSet = function(position: number)
+			local base = math.floor(position)
+			local frac = position - base
+			for k, label in slots do
+				local offset = k - 3
+				local index = (base + offset) % count + 1
+				local distance = math.abs(offset - frac)
+				label.Position = UDim2.fromScale(0.5 + (offset - frac) * 0.44, 0.5)
+				label.Text = names[index]
+				label.TextTransparency = math.clamp(distance * 0.55, 0, 0.9)
+				label.TextColor3 = if distance < 0.5 then Theme.RarityColors[rarities[index]] else Theme.Colors.Muted
+			end
+		end
+		stripSet(startIndex - 1)
+		strip.Parent = details
 		local roll = Theme.button(C.Reroll, UDim2.fromScale(1, 0.07), function()
 			if spins > 0 then
-				rollVariant()
+				-- Koszt i szanse widać przed losowaniem; spin schodzi dopiero po potwierdzeniu.
+				local parts = {}
+				for _, rarity in { "Common", "Uncommon", "Rare", "Legendary" } do
+					table.insert(parts, string.format("%s %d%%", Strings.Rarities[rarity], Races.RarityWeights[rarity]))
+				end
+				local currentName = if custom
+						and variantId
+						and Strings.Variants[variantId]
+					then Strings.Variants[variantId].name
+					else ""
+				ConfirmDialog.show(root, {
+					title = C.RerollTitle,
+					body = string.format(C.RerollCost, spins, spins - 1) .. "\n" .. (if custom
+						then string.format(C.RerollReplace, currentName)
+						else C.RerollDraft) .. "\n" .. string.format(C.RerollOdds, table.concat(parts, ", ")),
+					confirm = C.Reroll,
+					cancel = C.Cancel,
+					onConfirm = rollVariant,
+				})
 			elseif deps.spinShop then
 				deps.buySpins(1)
 			else
@@ -1191,6 +1407,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			end
 		end)
 		roll.Name = "RollVariant"
+		rollButton = roll
 		roll.LayoutOrder = 21
 		roll.Parent = details
 		Theme.setEnabled(roll, current ~= nil)
@@ -1248,6 +1465,7 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 			skinTone = state.skinTone,
 			hair = state.hair,
 			hair2 = state.hair2,
+			coat = state.coat,
 			hairColor = state.hairColor,
 			hairCustom = state.hairCustom,
 			face = state.face,
@@ -1341,6 +1559,9 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		end
 		renderSummary()
 		paintRig()
+		if initialLook == nil and builtLook ~= "" then
+			initialLook = builtLook
+		end
 
 		local isLast = stepIndex == #list
 		nextButton.Text = Theme.spaced(if not isLast then C.Next elseif custom then C.Save else C.Finish)
@@ -1348,10 +1569,32 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		backButton.Text = Theme.spaced(if stepIndex == 1 then C.Cancel else C.Back)
 	end
 
+	-- Wyjście z kreatora: Customize z niezapisanymi zmianami pyta o odrzucenie; nowa postać zapisuje szkic (MenuController).
+	function exitCreator()
+		if rolling or sending then
+			return
+		end
+		if custom ~= nil and initialLook ~= nil and builtLook ~= initialLook then
+			ConfirmDialog.show(root, {
+				title = C.DiscardChanges,
+				body = C.DiscardBody,
+				confirm = C.Discard,
+				cancel = C.KeepEditing,
+				danger = true,
+				onConfirm = deps.onCancel,
+			})
+			return
+		end
+		deps.onCancel()
+	end
+
 	local function goBack()
+		if rolling then
+			return
+		end
 		deps.setStatus(nil)
 		if stepIndex == 1 then
-			deps.onCancel()
+			exitCreator()
 		else
 			stepIndex -= 1
 			refresh()
@@ -1359,6 +1602,9 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 	end
 
 	local function goNext()
+		if rolling then
+			return
+		end
 		local list = steps()
 		if not stepValid(list[stepIndex]) then
 			return
@@ -1420,13 +1666,44 @@ function CharacterCreator.open(root: Frame, deps: Deps): Handle
 		end
 	end)
 	context.Parent = ReplicatedStorage
+	-- Ruch pasywny podglądu: tylko ozdoby, na bieżąco z kamerą; kończy się razem z kreatorem.
+	local motionLoop = RunService.RenderStepped:Connect(function()
+		if rig ~= nil and #motion > 0 then
+			PassiveMotion.step(motion, os.clock() - motionStart, true)
+		end
+	end)
 	title.Destroying:Connect(function()
+		motionLoop:Disconnect()
 		context:Destroy()
 	end)
+
+	-- Przywrócenie szkicu nowej postaci (opcje i krok); wariant-szkic zostaje na serwerze i wróci przy kroku Variant.
+	if deps.restore ~= nil and not custom then
+		for key, value in deps.restore.state do
+			(state :: any)[key] = if typeof(value) == "table" then table.clone(value) else value
+		end
+		stepIndex = math.clamp(deps.restore.step, 1, #steps())
+	end
+	local exitButton = Theme.button(C.Exit, UDim2.fromScale(0.1, 0.045), function()
+		exitCreator()
+	end)
+	exitButton.Name = "ExitCreator"
+	exitButton.Position = UDim2.fromScale(0.03, 0.025)
+	exitButton.Parent = root
 
 	refresh()
 
 	return {
+		snapshot = function(): Snapshot?
+			if custom ~= nil or (state.race == nil and state.name == "") then
+				return nil
+			end
+			local copy: { [string]: any } = {}
+			for key, value in state :: any do
+				copy[key] = if typeof(value) == "table" then table.clone(value) else value
+			end
+			return { state = copy, step = stepIndex }
+		end,
 		-- Po zakupie paczki MenuController podaje nową liczbę spinów.
 		setSpins = function(value: number)
 			spins = value

@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nethermaw • The Brink</title><link rel="stylesheet" href="style.css">
+<div id="ash"></div><header>Nethermaw &nbsp; / &nbsp; The Brink <span>Local preview &nbsp; • &nbsp; V.05</span></header>
+<main></main><footer></footer>
+<script>
+const $=q=>document.querySelector(q),main=$('main'),foot=$('footer')
+const races=['Human','Beastkin','Deepborn'],styles=['Messy','Bob','Spiky'],names=[['Brinkborn','Wayfarer','Alchemist Blood','Abyss-Touched'],['Striped','Dun','Albino','Shadowpelt'],['Paleface','Wet-Eye','Salt-Veined','Lanterneye']]
+const effects=[['+5% crafting XP.','Hunger and thirst drop 10% slower.','+5% max Essence.','See the Curse bar earlier.'],['+3% movement speed.','−10% Chill duration.','+10% Execute damage.','+10% stealth.'],['+5% max stamina.','+10% sight range in darkness.','−10% poison damage.','A faint light around you.']]
+const tiers=['Common','Uncommon','Rare','Legendary'],tones=['#e6d7b6','#8addc8','#ccafff','#ffca72']
+let page,slot=1,r=1,h=0,v=[0,1,2],busy=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,saved=null,draft=null
+const img=(a=r,b=v[a],c=h)=>`R`+a+b+c+'.png'
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+$('#ash').innerHTML=repeat(60,i=>`<i style="left:${i*31%97}%;top:${i*17%116}%;width:${1+i%3}px;height:2px;animation-delay:-${i*.47}s"></i>`)
+const crest=`<svg class="crest" viewBox="0 0 160 145" fill="none" stroke="currentColor"><circle cx="80" cy="68" r="48"/><circle cx="80" cy="68" r="43" stroke-dasharray="1 4" stroke-width="4"/><path d="M80 0V142M4 35L80 112 156 35 80 79Z M38 8L80 65 122 8 80 94Z" fill="#141819" stroke-width="2"/><path d="M80 22L89 48 80 60 71 48Z M80 102L86 112 80 141 74 112Z" fill="currentColor"/></svg>`
+const dial=`<div class="dial"><svg viewBox="-200 -200 400 400" stroke="currentColor" fill="none"><circle r="175" stroke-width=".6"/><circle r="161"/><circle r="134" opacity=".45"/><path d="M0 -155L135 78H-135Z M0 155L135 -78H-135Z" opacity=".4"/>${repeat(96,i=>`<path transform="rotate(${i*3.75})" d="M0 164v${i%4?4:9}"/>`)}${repeat(8,i=>`<g transform="rotate(${45*i})"><path d="M0 151L9 175 0 193 -9 175Z" fill="#10151c"/><path d="M0 164L4 175 0 182 -4 175Z" fill="currentColor"/></g>`)}</svg></div>`
+function go(p){
+ if(busy)return
+ page=p
+ document.body.className=(p==='menu'?'':'inner')+(reduce?' reduce':'')
+ foot.innerHTML=(p==='menu'?'<div><kbd>ENTER</kbd> &nbsp; Play</div>':'<button onclick="back()">Esc &nbsp; / &nbsp; Back</button>')+(p==='slots'?'<span>[A] [D] Select &nbsp; [Enter] Choose</span>':'<span>Depth &nbsp; 000 m &nbsp; ◇ &nbsp; The Brink</span>')
+ if(p==='menu')main.innerHTML=`<section class="home">${crest}<h1>NETHERMAW</h1><small class="rule">The Brink</small><nav><button class="primary" onclick="go('slots')">Play</button><button onclick="go('redeem')">Redeem code</button><button onclick="go('settings')">Settings</button></nav></section>`
+ if(p==='settings')main.innerHTML=`<section class="modal panel"><small>Display</small><h2>Settings</h2><button onclick="reduce=!reduce;go('settings')">Reduce motion &nbsp; / &nbsp; ${reduce?'On':'Off'}</button><button onclick="back()">Done</button></section>`
+ if(p==='redeem')main.innerHTML=`<section class="modal panel"><small>Local preview</small><h2>Redeem code</h2><p>Try BRINK to preview the confirmation. No account rewards.</p><input placeholder="Enter code" maxlength="24"><button onclick="$('#msg').textContent=$('input').value.trim().toUpperCase()==='BRINK'?'Preview confirmed.':'Unknown preview code.'">Check code</button><p id="msg"></p></section>`
+ if(p==='slots')main.innerHTML=`<section class="center"><small>Expedition register</small><h2>Choose your character</h2><div class="deck">${repeat(4,i=>`<button class="slot ${i===slot?'selected':''}" ${i>1?'disabled':''} onmouseenter="selectSlot(${i})" onclick="choose(${i})"><small>Slot 0${i+1}</small><div>${i===0?'<img src="R021.png">':i===1?saved?'<img src="'+saved+'">':'+':'◇'}</div>${['Eira · Lv. 07',saved?'Your draft':'+ New character','Locked','Locked'][i]}</button>`)}</div></section>`
+ if(p==='record') main.innerHTML=`<section class="modal panel center"><small>Human · Alchemist Blood</small><h2>Eira</h2><img src="R021.png" style="height:34vh"><p>Level 07 &nbsp; / &nbsp; Ash Whistle</p><button onclick="back()">Return to slots</button></section>`
+ if(p==='create')creator()
+}
+function selectSlot(i){if(i>1)return;slot=i;document.querySelectorAll('.slot').forEach((el,j)=>el.classList.toggle('selected',j===i))}
+function choose(i){slot=i;if(i&&draft){r=draft.r;h=draft.h;v[r]=draft.x}go(i?'create':'record')}
+function back(){go(['create','record'].includes(page)?'slots':'menu')}
+function creator(){
+ let x=v[r]
+ document.body.style.setProperty('--tone',tones[x])
+ main.innerHTML=`<section class="layout"><div class="panel"><small>01 &nbsp; / &nbsp; Origin</small><h2>Choose a race</h2>
+ ${races.map((a,i)=>`<button class="row ${r===i?'selected':''}" onclick="r=${i};creator()">${a}<span>${r===i?'◆':'◇'}</span></button>`).join('')}
+ <hr><small>02 &nbsp; / &nbsp; Appearance</small><h3>Hair</h3><div class="tiles">${styles.map((a,i)=>`<button class="${h===i?'selected':''}" onclick="h=${i};creator()"><div><img src="${img(r,x,i)}"></div>${a}</button>`).join('')}</div></div>
+ <div class="stage">${dial}<img class="hero" src="${img()}" alt="Character preview"><small>${races[r]}${r===1?' &nbsp; / &nbsp; Lupine':''}</small><h2 aria-live="polite">${names[r][x]}</h2></div>
+ <div class="panel"><small>03 &nbsp; / &nbsp; Variant</small><h2>Variant spin</h2>
+ ${names[r].map((name,i)=>`<div class="odds ${i===x?'active':''}"><span>${i===x?'◆ ':'◇ '}${name}</span><b style="color:${tones[i]}">${40-10*i}%</b></div>`).join('')}
+ <hr><small style="color:var(--tone)">${tiers[x]} &nbsp; / &nbsp; Passive</small><h3>${names[r][x]}</h3><p>${effects[r][x]}</p>
+ <button class="primary" id="spin" onclick="spin()">Reroll &nbsp; ◈ &nbsp; Free preview</button><button onclick="saved=img();draft={r,h,x:v[r]};go('slots')">Keep draft &nbsp; →</button></div></section>`
+}
+function spin(){
+ if(busy)return
+ busy=true
+ document.querySelectorAll('button').forEach(b=>b.disabled=true)
+ $('#spin').textContent='Rolling…';document.querySelector('.panel:last-child h3').textContent='Rolling…';document.querySelector('.panel:last-child p').textContent='Awaiting the result.';document.querySelector('.panel:last-child hr + small').textContent='Variant'
+ const score=Math.random()*100,result=score<40?0:score<70?1:score<90?2:3
+ const start=performance.now(),duration=reduce?90:2900,steps=20+(result-v[r]+4)%4
+ let last=-1
+ function tick(now){
+  const t=Math.max(0,Math.min(1,(now-start)/duration)),ease=1-(1-t)**3,n=Math.floor(steps*ease+.0001)
+  if(!reduce){
+   $('.dial svg').style.transform='rotate('+ease*1080+'deg)'
+   if(last!==n){
+    const j=(v[r]+n)%4
+    $('.hero').src=img(r,j);$('.stage h2').textContent=names[r][j]
+    document.body.style.setProperty('--tone',tones[j]);last=n
+    document.querySelectorAll('.odds').forEach((el,i)=>{el.classList.toggle('active',i===j);el.firstChild.textContent=(i===j?'◆ ':'◇ ')+names[r][i]})
+   }
+  }
+  if(t<1)return requestAnimationFrame(tick)
+  v[r]=result;busy=false;go('create')
+  if(!reduce)$('.stage').animate([{filter:'brightness(1.9)'},{filter:'brightness(1)'}],{duration:540})
+ }
+ requestAnimationFrame(tick)
+}
+onkeydown=e=>{
+ if(busy||e.repeat)return
+ if(e.key==='Escape')return back()
+ if(page==='slots'&&['ArrowRight','ArrowLeft','a','d','A','D'].includes(e.key))selectSlot(1-slot)
+ if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){
+ if(page==='menu')go('slots');else if(page==='slots')choose(slot)
+ }
+}
+go('menu')
+</script></html>

@@ -1,0 +1,942 @@
+[
+  {
+    "file": "Human_Human_Brinkborn.glb",
+    "parts": 8,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Human_Human_Wayfarer.glb",
+    "parts": 8,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Human_Human_AlchemistBlood.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Human_Human_AbyssTouched.glb",
+    "parts": 8,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Human_Human_CoalScribe.glb",
+    "parts": 8,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Human_Human_Bellmarked.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Lupine_Striped.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Lupine_Dun.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Lupine_Albino.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Lupine_Shadowpelt.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Lupine_Frostmane.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Lupine_Cinderstripe.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Feline_Striped.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Feline_Dun.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Feline_Albino.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Feline_Shadowpelt.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Feline_Frostmane.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Feline_Cinderstripe.glb",
+    "parts": 18,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Ursine_Striped.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Ursine_Dun.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Ursine_Albino.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Ursine_Shadowpelt.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Ursine_Frostmane.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Ursine_Cinderstripe.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Reptilian_Striped.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Reptilian_Dun.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Reptilian_Albino.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Reptilian_Shadowpelt.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Reptilian_Frostmane.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Reptilian_Cinderstripe.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Avian_Striped.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Avian_Dun.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Avian_Albino.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Avian_Shadowpelt.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Avian_Frostmane.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Beastkin_Avian_Cinderstripe.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Deepborn_Deepborn_Paleface.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Deepborn_Deepborn_WetEye.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Deepborn_Deepborn_SaltVeined.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Deepborn_Deepborn_Lanterneye.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Deepborn_Deepborn_EchoEye.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Deepborn_Deepborn_Inkvein.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Tideborn_Tideborn_Reefling.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Tideborn_Tideborn_Silt.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Tideborn_Tideborn_Pearlscale.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Tideborn_Tideborn_Deepglow.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Tideborn_Tideborn_Glassfin.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Tideborn_Tideborn_Brinecrest.glb",
+    "parts": 10,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Beetle_Dullshell.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Beetle_Iridescent.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Beetle_Spined.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Beetle_Goldcarapace.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Beetle_Lacquerwing.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Beetle_Ashwing.glb",
+    "parts": 12,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Mantis_Dullshell.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Mantis_Iridescent.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Mantis_Spined.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Mantis_Goldcarapace.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Mantis_Lacquerwing.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Mantis_Ashwing.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Spider_Dullshell.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Spider_Iridescent.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Spider_Spined.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Spider_Goldcarapace.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Spider_Lacquerwing.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Spider_Ashwing.glb",
+    "parts": 13,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Moth_Dullshell.glb",
+    "parts": 14,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Moth_Iridescent.glb",
+    "parts": 14,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Moth_Spined.glb",
+    "parts": 14,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Moth_Goldcarapace.glb",
+    "parts": 14,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Moth_Lacquerwing.glb",
+    "parts": 14,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Insectoid_Moth_Ashwing.glb",
+    "parts": 14,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Mycelian_Mycelian_Moldling.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Mycelian_Mycelian_Capcrown.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Mycelian_Mycelian_Glowcap.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Mycelian_Mycelian_VioletCore.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Mycelian_Mycelian_Sporebell.glb",
+    "parts": 21,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Mycelian_Mycelian_Foxfire.glb",
+    "parts": 9,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Florakin_Florakin_Mossback.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Florakin_Florakin_Autumnal.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Florakin_Florakin_Bloomed.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Florakin_Florakin_Nightbloom.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Florakin_Florakin_Thornwake.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Florakin_Florakin_Winterbud.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Quartz.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Amethyst.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Obsidian.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Prismatic.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Smokeglass.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Faultline.glb",
+    "parts": 15,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Greystone.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Veined.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Bloodstone.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Abyssstone.glb",
+    "parts": 16,
+    "actions": [
+      "Idle",
+      "Jump",
+      "Run",
+      "Walk"
+    ]
+  }
+]

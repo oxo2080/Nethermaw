@@ -1,0 +1,378 @@
+[
+  {
+    "file": "Human_Human_Brinkborn.glb",
+    "moving": 6
+  },
+  {
+    "file": "Human_Human_Wayfarer.glb",
+    "moving": 6
+  },
+  {
+    "file": "Human_Human_AlchemistBlood.glb",
+    "moving": 7
+  },
+  {
+    "file": "Human_Human_AbyssTouched.glb",
+    "moving": 6
+  },
+  {
+    "file": "Human_Human_CoalScribe.glb",
+    "moving": 6
+  },
+  {
+    "file": "Human_Human_Bellmarked.glb",
+    "moving": 7
+  },
+  {
+    "file": "Beastkin_Lupine_Striped.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Lupine_Dun.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Lupine_Albino.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Lupine_Shadowpelt.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Lupine_Frostmane.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Lupine_Cinderstripe.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Feline_Striped.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Feline_Dun.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Feline_Albino.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Feline_Shadowpelt.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Feline_Frostmane.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Feline_Cinderstripe.glb",
+    "moving": 16
+  },
+  {
+    "file": "Beastkin_Ursine_Striped.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Ursine_Dun.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Ursine_Albino.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Ursine_Shadowpelt.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Ursine_Frostmane.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Ursine_Cinderstripe.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Reptilian_Striped.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Reptilian_Dun.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Reptilian_Albino.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Reptilian_Shadowpelt.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Reptilian_Frostmane.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Reptilian_Cinderstripe.glb",
+    "moving": 10
+  },
+  {
+    "file": "Beastkin_Avian_Striped.glb",
+    "moving": 11
+  },
+  {
+    "file": "Beastkin_Avian_Dun.glb",
+    "moving": 11
+  },
+  {
+    "file": "Beastkin_Avian_Albino.glb",
+    "moving": 11
+  },
+  {
+    "file": "Beastkin_Avian_Shadowpelt.glb",
+    "moving": 11
+  },
+  {
+    "file": "Beastkin_Avian_Frostmane.glb",
+    "moving": 11
+  },
+  {
+    "file": "Beastkin_Avian_Cinderstripe.glb",
+    "moving": 11
+  },
+  {
+    "file": "Deepborn_Deepborn_Paleface.glb",
+    "moving": 8
+  },
+  {
+    "file": "Deepborn_Deepborn_WetEye.glb",
+    "moving": 8
+  },
+  {
+    "file": "Deepborn_Deepborn_SaltVeined.glb",
+    "moving": 8
+  },
+  {
+    "file": "Deepborn_Deepborn_Lanterneye.glb",
+    "moving": 8
+  },
+  {
+    "file": "Deepborn_Deepborn_EchoEye.glb",
+    "moving": 8
+  },
+  {
+    "file": "Deepborn_Deepborn_Inkvein.glb",
+    "moving": 8
+  },
+  {
+    "file": "Tideborn_Tideborn_Reefling.glb",
+    "moving": 8
+  },
+  {
+    "file": "Tideborn_Tideborn_Silt.glb",
+    "moving": 8
+  },
+  {
+    "file": "Tideborn_Tideborn_Pearlscale.glb",
+    "moving": 8
+  },
+  {
+    "file": "Tideborn_Tideborn_Deepglow.glb",
+    "moving": 8
+  },
+  {
+    "file": "Tideborn_Tideborn_Glassfin.glb",
+    "moving": 8
+  },
+  {
+    "file": "Tideborn_Tideborn_Brinecrest.glb",
+    "moving": 8
+  },
+  {
+    "file": "Insectoid_Beetle_Dullshell.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Beetle_Iridescent.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Beetle_Spined.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Beetle_Goldcarapace.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Beetle_Lacquerwing.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Beetle_Ashwing.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Mantis_Dullshell.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Mantis_Iridescent.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Mantis_Spined.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Mantis_Goldcarapace.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Mantis_Lacquerwing.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Mantis_Ashwing.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Spider_Dullshell.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Spider_Iridescent.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Spider_Spined.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Spider_Goldcarapace.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Spider_Lacquerwing.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Spider_Ashwing.glb",
+    "moving": 11
+  },
+  {
+    "file": "Insectoid_Moth_Dullshell.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Moth_Iridescent.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Moth_Spined.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Moth_Goldcarapace.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Moth_Lacquerwing.glb",
+    "moving": 10
+  },
+  {
+    "file": "Insectoid_Moth_Ashwing.glb",
+    "moving": 10
+  },
+  {
+    "file": "Mycelian_Mycelian_Moldling.glb",
+    "moving": 7
+  },
+  {
+    "file": "Mycelian_Mycelian_Capcrown.glb",
+    "moving": 7
+  },
+  {
+    "file": "Mycelian_Mycelian_Glowcap.glb",
+    "moving": 7
+  },
+  {
+    "file": "Mycelian_Mycelian_VioletCore.glb",
+    "moving": 7
+  },
+  {
+    "file": "Mycelian_Mycelian_Sporebell.glb",
+    "moving": 19
+  },
+  {
+    "file": "Mycelian_Mycelian_Foxfire.glb",
+    "moving": 7
+  },
+  {
+    "file": "Florakin_Florakin_Mossback.glb",
+    "moving": 14
+  },
+  {
+    "file": "Florakin_Florakin_Autumnal.glb",
+    "moving": 14
+  },
+  {
+    "file": "Florakin_Florakin_Bloomed.glb",
+    "moving": 14
+  },
+  {
+    "file": "Florakin_Florakin_Nightbloom.glb",
+    "moving": 14
+  },
+  {
+    "file": "Florakin_Florakin_Thornwake.glb",
+    "moving": 14
+  },
+  {
+    "file": "Florakin_Florakin_Winterbud.glb",
+    "moving": 14
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Quartz.glb",
+    "moving": 13
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Amethyst.glb",
+    "moving": 13
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Obsidian.glb",
+    "moving": 13
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Prismatic.glb",
+    "moving": 13
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Smokeglass.glb",
+    "moving": 13
+  },
+  {
+    "file": "Crystalkin_Crystalkin_Faultline.glb",
+    "moving": 13
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Greystone.glb",
+    "moving": 14
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Veined.glb",
+    "moving": 14
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Bloodstone.glb",
+    "moving": 14
+  },
+  {
+    "file": "Stoneheart_Stoneheart_Abyssstone.glb",
+    "moving": 14
+  }
+]

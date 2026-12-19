@@ -40,6 +40,7 @@ local CHARACTER_TEMPLATE: Character = {
 		gender = "Male",
 		hair = 1,
 		hair2 = 0,
+		coat = 0,
 		hairColor = 1,
 		face = 1,
 		mark2 = 1,

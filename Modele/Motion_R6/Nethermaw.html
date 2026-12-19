@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nethermaw • Motion study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background-color:#091215;color:#ede2c9;font:16px Georgia;min-height:100vh;background-image:linear-gradient(#07101388,#061114bb),url(../Nethermaw_V3/Brand/Brink.png);background-size:cover;background-position:center}
+main{width:min(1110px,95vw);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #bb9c6655}img{width:min(290px,49vw)}small,label,header,footer{font:12px monospace;letter-spacing:2px;color:#d9bd89}article{display:grid;grid-template-columns:310px 1fr;align-items:center;gap:2vw}aside{background:#091114eb;border:1px solid #b392615e;padding:22px;box-shadow:0 12px 39px #0005}h1{font-weight:400;margin:9px 0 18px;font-size:32px}button,select{background:#112226;color:#ede5d7;border:1px solid #81776199;font:16px Georgia;padding:11px;cursor:pointer}select{width:100%;margin:7px 0 18px}button{flex:1}button:hover,button.active{background:#d6bb88;color:#141212}nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 18px}canvas{width:100%;max-height:73vh;object-fit:contain;touch-action:none;cursor:grab}input{width:100%;accent-color:#d6bb88;margin:10px 0}footer{border-top:1px solid #bb9c6655;padding:16px 0}p{line-height:1.55;color:#c6c7ba;min-height:3em}#speed{width:84px;margin:0}figure{margin:0;text-align:center}output{font:14px monospace;color:#efdaa8}label{display:block}
+@media(max-width:740px){article{display:flex;flex-direction:column-reverse}canvas{max-height:44vh}aside,figure{width:100%}aside{padding:12px}nav{grid-template-columns:repeat(4,1fr)}h1,p,footer{display:none}header{font-size:10px}button{padding:9px}}
+</style>
+<main><header><img src="../Nethermaw_V3/Brand/Nethermaw.png" alt="Nethermaw">R6 &nbsp; / &nbsp; MOTION STUDY</header>
+<article><aside><small id="race"></small><h1 id="title"></h1>
+<label>LINEAGE<select id="line"></select></label><label>VARIANT<select id="variant"></select></label>
+<label>SEQUENCE</label><nav id="clips"></nav>
+<div class="row"><button id="pause">Pause</button><button id="reset">Replay</button><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></div>
+<p id="note"></p><button id="back">Turn around</button></aside>
+<figure><canvas id="view" width="720" height="650" aria-label="Drag to rotate"></canvas><div class="row"><small>DRAG TO ROTATE</small><output id="time"></output></div><input id="seek" aria-label="Time" type="range" min="0" step=".001" value="0"></figure></article>
+<footer>THE BRINK <span>LOCAL PREVIEW &nbsp; / &nbsp; 24 FPS EXPORT</span></footer></main>
+<script src="../Living_R6/library.js"></script><script src="../Living_R6/rig.js"></script><script src="motion.js"></script><script src="../Living_R6/portrait.js"></script>
+<script>
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d'),draw=Portrait(720,650)
+let nodes,clip='Idle',yaw=.75,t=0,d,paused=false,last=0,drag=null,dirty=true
+for(const [r,v] of Object.entries(LIB.races))for(const l of v.lines)$('line').add(new Option(l+(v.hidden?' · hidden':''),l))
+$('line').value='Feline'
+function changeLine(){
+ const l=$('line').value,r=Object.keys(LIB.races).find(k=>LIB.races[k].lines.includes(l))
+ $('race').textContent=r.toUpperCase();$('title').textContent=l
+ $('variant').replaceChildren()
+ LIB.races[r].variants.forEach((v,i)=>$('variant').add(new Option(v.name+(i>=4?' · concept':''),i)))
+ $('variant').onchange=()=>{nodes=Motion.build(r,l,+$('variant').value);start(clip)}
+ $('variant').onchange()
+}
+function pause(p){paused=p;$('pause').textContent=p?'Play':'Pause'}
+function start(c){
+ clip=c;t=0;pause(false);dirty=true;Motion.play(nodes,c);d=Motion.duration(nodes.rig.line,c);$('seek').max=d
+ for(let b of $('clips').children)b.classList.toggle('active',b.textContent===c)
+ $('note').textContent=({Idle:'Watch for short gestures between long pauses. Drag to inspect both sides.',Walk:'Compare the timing of a heavy step with the shorter feline stride.',Run:'Look at the forward lean, trailing ears and lift between strides.',Jump:'Watch the takeoff and landing from behind. Try half speed.'})[c]
+}
+for(const c of Motion.clipNames){let b=document.createElement('button');b.textContent=c;b.onclick=()=>start(c);$('clips').append(b)}
+$('line').onchange=changeLine;changeLine()
+$('back').onclick=()=>{yaw+=Math.PI;dirty=true}
+$('pause').onclick=()=>pause(!paused)
+$('reset').onclick=()=>start(clip)
+$('seek').oninput=e=>{pause(true);t=+e.target.value;dirty=true}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e.clientX}
+canvas.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.011;drag=e.clientX;dirty=true}}
+canvas.onlostpointercapture=()=>drag=null
+function frame(now){
+ const dt=Math.min(.09,(now-last)/1000);last=now
+ if(!paused){t=(t+dt*Number($('speed').value))%(d+(clip==='Jump'?.45:0));dirty=true}
+ if(dirty){
+ const s=Math.min(t,d),jump=clip==='Jump',wide=['Avian','Moth','Mantis','Spider'].includes(nodes.rig.line)
+ const pixels=draw(nodes,s,yaw,jump?10.3:wide?9.6:8.45,jump?.91:0,1.15)
+ ctx.putImageData(new ImageData(pixels,720,650),0,0)
+ $('seek').value=s;$('time').textContent=s.toFixed(2)+' / '+d.toFixed(2)+' s';dirty=false
+ }
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>

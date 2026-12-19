@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nethermaw · Living R6</title>
+<link rel="stylesheet" href="../Mapa_V6/UI/style.css">
+<style>
+header,footer{height:8vh}main{min-height:84vh}header img{height:7vh}
+.workshop{grid-template-columns: minmax(352px,39%) 1fr;gap:1%}
+article{padding:clamp(16px,1.8vw,32px)}
+article h2{margin-bottom:10px;font-size:30px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+label{color:#cdb79b;font-size:10px;display:grid;gap:4px;min-width:0}
+select{font:15px Georgia;background:#191924;color:#f9eeda;border:1px solid #625143;padding:9px;min-width:0;width:100%;cursor:pointer}
+select:disabled{opacity:.52}
+option{background:#12151d}
+.choices button{padding:10px 0}
+.stage{min-width:0;position:relative}
+canvas{display:block;width:100%;max-width:76vh;margin:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 15px 20px #0009)}
+canvas:active{cursor:grabbing}
+.stage .row{justify-content:center;flex-wrap:wrap}
+.stage button{padding:9px 14px}
+#track{height:49px;overflow:hidden;position:relative;margin:14px 0 0;background:#080b14aa;mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+#track:after{content:"";position:absolute;left:28%;right:28%;top:0;bottom:0;border:1px solid var(--tone);background:#eee1}
+#track span{position:absolute;width:44%;height:100%;display:grid;place-items:center;font-size:clamp(12px,1.1vw,20px)}
+#track span:nth-child(3){color:var(--tone)}
+#track:before{content:'◆';color:var(--tone);position:absolute;top:-6px;left:calc(50% - 5px);font-size:11px}
+#passive{font-size:14px;min-height:40px}
+.result h3{font-size:22px}
+#status{color:#b4cfcb;font-size:13px;margin-top:8px}
+#controls button{font-size:10px;letter-spacing:.08em}
+details .row{margin-top:5px}
+#spin{padding:13px 10px}
+.save{margin-top:14px}
+#model{color:var(--gold);font:13px Georgia;letter-spacing:0;text-transform:none}
+@media(max-width:800px){.workshop{display:flex;flex-direction:column}.stage{order:-1;width:100%}canvas{width:min(90vw,39vh)}article{width:min(520px,100%)}.stage button{font-size:10px;padding:7px}.stage .row{gap:4px;margin-bottom:12px}footer{flex-wrap:wrap}}
+</style>
+<div id="ash"></div><header><img src="../Nethermaw_V3/Brand/Nethermaw.png" alt="Nethermaw"><span>Local preview &nbsp; / &nbsp; The Brink</span></header>
+<main></main><footer></footer>
+<script src="library.js"></script><script src="rig.js"></script><script src="portrait.js"></script><script>
+const $=q=>document.querySelector(q),main=$('main'),foot=$('footer'),db=LIB.races
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+$('#ash').innerHTML=repeat(35,i=>`<i style="left:${i*31%97}%;top:${i*17%116}%;width:2px;height:2px;animation-delay:-${i*.47}s"></i>`)
+let race='Insectoid',line='Moth',index=1,tab=0,edit=false,roll=null,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,zoom=false,yaw=.28,drag=null,saved=null
+let opt={hair:0,tint:0,eyes:0,coat:0,skin:0,brow:0,mark:0,alternate:0,noHat:0,collar:0}
+const tiers=['Common','Uncommon','Rare','Legendary','Concept','Concept'],tones=['#e6d7b6','#8addc8','#ccafff','#ffca72','#a5dbea','#a5dbea']
+const render=Portrait(660,660),cache=new Map(),paint=new ImageData(660,660)
+let last=0,still=''
+function menu(){
+ if(roll)return
+ edit=false;document.body.className=reduce?'reduce':''
+ main.innerHTML=`<section class="home"><img class="brand" src="../Nethermaw_V3/Brand/Nethermaw.png" alt="Nethermaw"><p>The deeper you go, the worse it gets.</p><nav><button class="primary" onclick="slots()">Play</button><button onclick="modal(false)">Redeem code</button><button onclick="modal(true)">Settings</button></nav><img class="sigil" src="../Nethermaw_V3/UI/Sigil.png"></section>`
+ foot.innerHTML=''
+}
+function modal(settings){
+ document.body.classList.add('inner')
+ main.innerHTML=`<section class="panel modal"><small>Local preview</small>${settings?'<button id="motion">Reduce motion · '+(reduce?'On':'Off')+'</button>':'<p>Preview code · BRINK</p><input maxlength="24"><button id="check">Try code</button>'}<button onclick="menu()">Back</button></section>`
+ if(settings)$('#motion').onclick=()=>{reduce=!reduce;menu();modal(true)}
+ else $('#check').onclick=()=>$('#check').textContent=$('input').value.trim().toUpperCase()==='BRINK'?'Preview confirmed':'Unknown code'
+}
+function slots(){
+ if(roll)return
+ edit=false;document.body.classList.add('inner')
+ main.innerHTML=`<section class="center"><small>Expedition register</small><h2>Choose your character</h2><div class="deck"><button class="slot" onclick="openDraft(false)"><small>Slot 01</small><div><img src="../Mapa_V6/UI/R021.png"></div>Eira · Human</button><button class="slot selected" onclick="openDraft(true)"><small>Slot 02</small><div>${saved?'<img src="'+saved.photo+'">':'+'}</div>${saved?saved.line:'New character'}</button>${repeat(2,i=>'<button class="slot" disabled>Slot 0'+(i+3)+'<div>◇</div>Locked</button>')}</div></section>`
+ foot.innerHTML='<button onclick="menu()">Back</button>'
+}
+function openDraft(second){
+ if(second&&saved){race=saved.race;line=saved.line;index=saved.index;opt={...saved.opt}}
+ else {race=second?'Insectoid':'Human';line=second?'Moth':'Human';index=second?1:2;for(let key in opt)opt[key]=0}
+ tab=0;zoom=false;yaw=.28;creator()
+}
+function field(key,label,list,current,locked=false){
+ return `<label>${label}<select data-key="${key}" ${locked?'disabled':''}>${list.map((s,i)=>`<option value="${i}" ${i===current?'selected':''}>${s}</option>`).join('')}</select></label>`
+}
+function creator(){
+ if(roll)return
+ still='';edit=true;cache.clear();document.body.className='inner'+(reduce?' reduce':'')
+ const data=db[race],keys=Object.keys(db),special=['Mantis','Beetle'].includes(line),crystal=race==='Crystalkin'
+ let fields=tab===0?
+ field('race','Race',keys.map(k=>k+(db[k].hidden?' · hidden':'')),keys.indexOf(race))+field('line','Lineage',data.lines,data.lines.indexOf(line),data.lines.length===1)+
+ field('hair','Hair',[...LIB.styles,'Bald'],opt.hair,crystal)+field('tint','Hair color',['Raven','Copper','Silver','Midnight','Wheat','Storm'],opt.tint,crystal):
+ field('coat','Coat',['Sea','Mulberry','Slate','Moss','Rust','Ink'],opt.coat)+field('mark','Mark',['None','Slash scars','Veins','Freckles'],opt.mark)+field('eyes','Eyes',['Jade','Amber','Lilac','Ice','Fern','Ruby'],opt.eyes)+field('brow','Brow',['Fierce','Gentle'],opt.brow)+
+ field('skin','Skin',['Bronze','Umber','Sand','Walnut'],opt.skin,!['Human','Beastkin','Insectoid','Stoneheart'].includes(race))+
+ field('collar','Collar',['Lineage','Scarf'],opt.collar,!['Reptilian','Avian','Moth','Spider','Mantis','Beetle'].includes(line))+
+ field('noHat','Headpiece',['Show','Hide'],opt.noHat,!['Reptilian','Avian','Moth','Spider','Mantis','Beetle'].includes(line))+
+ field('alternate','Trait',line==='Mantis'?['Wings','Sickles']:['Whiskers','Mandibles'],opt.alternate,!special)
+ main.innerHTML=`<section class="workshop"><article><small>Character workshop</small><h2>Appearance</h2>
+ <div class="choices"><button class="${tab?'':'selected'}" onclick="tab=0;creator()">Origin & hair</button><button class="${tab?'selected':''}" onclick="tab=1;creator()">Details</button></div>
+ <div class="fields">${fields}</div>
+ <div class="row"><b>Variant</b><span id="tier"></span></div>
+ <div id="track"></div><div class="row result"><div><h3 id="name" aria-live="polite"></h3><p id="passive"></p></div><button id="spin" onclick="spin()">↻ Reroll</button></div>
+ <details><summary>Odds & model gallery</summary>${data.variants.map((v,i)=>`<div class="row"><button onclick="index=${i};creator()">${v.name}</button><span>${v.weight?v.weight+'%':'Concept only'}</span></div>`).join('')}</details>
+ <div id="status">${data.hidden?'Hidden race · preview only. ':''}Variant colors take priority. Free preview.</div>
+ <button class="primary save" onclick="keep()">Keep draft &nbsp; →</button></article>
+ <div class="stage"><canvas width="660" height="660" aria-label="Animated 3D character"></canvas><div class="row" id="controls"><button onclick="yaw-=.65">◀</button><button onclick="yaw+=Math.PI">Turn</button><button onclick="yaw+=.65">▶</button><button onclick="zoom=!zoom;this.textContent=zoom?'Full body':'Face detail'">${zoom?'Full body':'Face detail'}</button><button onclick="reduce=!reduce;creator()">${reduce?'Animate':'Pause'}</button></div></div></section>`
+ foot.innerHTML='<button onclick="slots()">Back to slots</button><a id="model">Default model · GLB</a>'
+ document.querySelectorAll('select').forEach(el=>el.onchange=()=>{
+  const k=el.dataset.key,val=+el.value
+  if(k==='race'){race=keys[val];line=db[race].lines[0];index=0;opt.alternate=opt.noHat=opt.collar=0}
+  else if(k==='line'){line=data.lines[val];opt.alternate=opt.noHat=opt.collar=0}
+  else opt[k]=val
+  creator()
+ })
+ const c=$('canvas')
+ c.onpointerdown=e=>{if(!roll){drag=e.clientX;c.setPointerCapture(e.pointerId)}}
+ c.onpointermove=e=>{if(drag!==null&&!roll){yaw+=(e.clientX-drag)*.016;drag=e.clientX}}
+ c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=null
+ show(index)
+ frameNow(performance.now())
+}
+function show(i){
+ let v=db[race].variants[i]
+ document.body.style.setProperty('--tone',tones[i])
+ $('#name').textContent=v.name;$('#tier').textContent=tiers[i]+(v.weight?' · '+v.weight+'%':' · Preview')
+ $('#passive').textContent=v.effect
+ $('#model').href='GLB/'+[race,line,v.key].join('_')+'.glb'
+ $('#track').innerHTML=repeat(5,k=>`<span style="left:${28+(k-2)*44}%">${db[race].variants[k===2?i:(i+k+2)%4].name}</span>`)
+}
+function keep(){
+ saved={race,line,index,opt:{...opt},photo:$('canvas').toDataURL()};slots()
+}
+function model(i){
+ if(!cache.has(i))cache.set(i,Rig.build(race,line,i,opt))
+ return cache.get(i)
+}
+function spin(){
+ if(roll)return
+ const to=Spin.pick(Math.random()*100)
+ if(reduce){index=to;creator();return}
+ for(let i=0;i<4;i++)model(i)
+ zoom=false;drag=null
+ roll={from:index%4,to,start:performance.now(),prev:-1}
+ document.querySelectorAll('button,select').forEach(b=>b.disabled=true)
+ $('#spin').textContent='Rolling…';$('#model').style.visibility='hidden'
+}
+function frameNow(now){
+ let i=index,angle=yaw,flash=1
+ if(roll){
+  let t=(now-roll.start)/1000,s=Spin.sample(t,roll.from,roll.to)
+  if(t>3.32){index=roll.to;roll=null;yaw=.28;creator();return}
+  i=s.idx;angle=s.angle;flash=s.flash
+  if(i!==roll.prev){show(i);roll.prev=i}
+  for(let el of $('#track').children)el.style.transform='translateX('+(-100*s.offset)+'%)'
+  $('#spin').style.background='linear-gradient(90deg,#23504e '+s.progress*100+'%,#13121d 0)'
+ }
+ let span=zoom?3.9:['Moth','Mantis','Avian','Reptilian','Beetle','Spider'].includes(line)?9.55:7.45
+ paint.data.set(render(model(i),reduce?0:now/1000,angle,span,zoom?1.57:line==='Beetle'?.7:.26,flash))
+ $('canvas').getContext('2d').putImageData(paint,0,0)
+}
+function loop(t){if(edit&&t-last>=32&&(!reduce||still!==yaw+'_'+zoom)){frameNow(t);last=t;still=yaw+'_'+zoom}requestAnimationFrame(loop)}
+onkeydown=e=>{if(roll||e.target.tagName==='SELECT')return;if(e.key==='Escape')edit?slots():menu();if(edit&&e.key==='ArrowLeft')yaw-=.2;if(edit&&e.key==='ArrowRight')yaw+=.2}
+menu();requestAnimationFrame(loop)
+</script></html>

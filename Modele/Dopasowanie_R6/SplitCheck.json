@@ -1,0 +1,110 @@
+{
+  "02_Hat_Czulki_L": {
+    "Idle": {
+      "samples": 289,
+      "minPairs": 39
+    },
+    "Walk": {
+      "samples": 25,
+      "minPairs": 51
+    },
+    "Run": {
+      "samples": 16,
+      "minPairs": 51
+    },
+    "Jump": {
+      "samples": 31,
+      "minPairs": 41
+    }
+  },
+  "02_Hat_Czulki_R": {
+    "Idle": {
+      "samples": 289,
+      "minPairs": 39
+    },
+    "Walk": {
+      "samples": 25,
+      "minPairs": 51
+    },
+    "Run": {
+      "samples": 16,
+      "minPairs": 51
+    },
+    "Jump": {
+      "samples": 31,
+      "minPairs": 41
+    }
+  },
+  "06_Hat_Pierzaste_czulki_L": {
+    "Idle": {
+      "samples": 289,
+      "minPairs": 48
+    },
+    "Walk": {
+      "samples": 28,
+      "minPairs": 44
+    },
+    "Run": {
+      "samples": 18,
+      "minPairs": 62
+    },
+    "Jump": {
+      "samples": 31,
+      "minPairs": 44
+    }
+  },
+  "06_Hat_Pierzaste_czulki_R": {
+    "Idle": {
+      "samples": 289,
+      "minPairs": 47
+    },
+    "Walk": {
+      "samples": 28,
+      "minPairs": 45
+    },
+    "Run": {
+      "samples": 18,
+      "minPairs": 59
+    },
+    "Jump": {
+      "samples": 31,
+      "minPairs": 45
+    }
+  },
+  "09_Hat_Czulki_L": {
+    "Idle": {
+      "samples": 289,
+      "minPairs": 35
+    },
+    "Walk": {
+      "samples": 25,
+      "minPairs": 51
+    },
+    "Run": {
+      "samples": 16,
+      "minPairs": 47
+    },
+    "Jump": {
+      "samples": 31,
+      "minPairs": 41
+    }
+  },
+  "09_Hat_Czulki_R": {
+    "Idle": {
+      "samples": 289,
+      "minPairs": 36
+    },
+    "Walk": {
+      "samples": 25,
+      "minPairs": 51
+    },
+    "Run": {
+      "samples": 16,
+      "minPairs": 47
+    },
+    "Jump": {
+      "samples": 31,
+      "minPairs": 41
+    }
+  }
+}

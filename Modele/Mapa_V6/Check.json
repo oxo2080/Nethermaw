@@ -1,0 +1,54 @@
+{
+  "triangles": 243861,
+  "images": [
+    "rock_face",
+    "bark_brown_02",
+    "mossy_rock",
+    "brown_mud_02",
+    "forrest_ground_03"
+  ],
+  "texturedPrimitivesUV": 43,
+  "points": 609,
+  "distanceMeters": 128.64253478594267,
+  "dropMeters": 26.880000000000003,
+  "checks": 5355,
+  "maxDeviationStuds": 0.2044995171683226,
+  "cameras": {
+    "Panorama": [
+      [
+        47.0,
+        -355.0,
+        210.0
+      ],
+      [
+        0.8630279898643494,
+        7.926820089210196e-09,
+        0.1628798395395279
+      ],
+      32.0,
+      36.0,
+      1440,
+      900,
+      100
+    ],
+    "Descent": [
+      [
+        -9.0,
+        -5.0,
+        6.0
+      ],
+      [
+        1.2707557678222656,
+        -6.721013079413751e-08,
+        -1.9960012435913086
+      ],
+      23.0,
+      36.0,
+      1440,
+      900,
+      100
+    ]
+  },
+  "interiorOpenEdges": 0,
+  "routeSHA256": "7cb4cb70b12e9afe5bfd5c66545c2d5fe405110d5c1211c1e73d1ca35cf42ac0"
+}

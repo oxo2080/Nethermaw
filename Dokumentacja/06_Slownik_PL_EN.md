@@ -37,6 +37,15 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | Brwi: klasyczne, gniewne, zwykłe, zmartwione, grube, uniesione, łukowate, cienkie, zmarszczone, skośne, z blizną, krzaczaste, kropki | Brows: Classic, Angry, Neutral, Worried, Thick, Raised, Arched, Thin, Furrowed, Slanted, Scarred, Bushy, Dots |
 | Usta v2: zwykłe, uśmiech, półuśmiech, smutne, otwarte, zaciśnięte zęby, szeroki uśmiech, dzióbek, kieł, falka, zdziwienie, szyderczy, kreska, kocie | Neutral, Smile, Smirk, Frown, Open, Grit, Grin, Pout, Fang, Wavy, Gasp, Sneer, Tight, Cat |
 | Nos: kropka, haczyk, linia, nozdrza, grzbiet | Nose: Dot, Hook, Line, Button, Bridge |
+| Menu wyprawy (Wznów, Zmień postać, Menu główne, Zmień serwer) | Expedition (Resume, Change character, Main menu, Change server) |
+| Wejdź do świata; Stwórz postać; Kontynuuj / Odrzuć szkic; Szkic | Enter world; Create character; Continue draft / Discard draft; Draft |
+| Obrót postaci; Twarz / Ciało; Tylko otwarte (serwery) | Turn; Face / Body; Open only |
+| Odrzucić zmiany?; Wróć do edycji; Rzuć wariant? (koszt 1 spinu) | Discard changes?; Keep editing; Roll variant? |
+| Serwer (krótko, przycisk w parze) | Server |
+| Lista serwerów (Bieżący, Pełny, Dołącz, Odśwież) | Server list (Current, Full, Join, Refresh) |
+| Odrzucić zmiany? (Customize) | Discard? |
+| Kolor kurtki (6 odcieni: Morze, Morwa, Łupek, Mech, Rdza, Atrament; pierwsza komórka = bez zmiany) | Coat (Sea, Mulberry, Slate, Moss, Rust, Ink; first cell = no change) |
+| Napis na przycisku losowania wariantu w trakcie przewijania | Rolling... |
 | Znaki (twarz, 2 miejsca: Mark, Mark 2): brak, blizna przez oko, na policzku, krzyżowa, przez nos, pazury, szwy, przy ustach, plaster, łza, pieprzyk, barwy wojenne, kły, linie pieczęci, kropki, sigil, sierp, pęknięcia Otchłani, piegi, rumieniec, oparzenie | Marks: None, Eye Scar, Cheek Scar, Cross Scar, Nose Scar, Claw Scars, Stitches, Mouth Scar, Bandage, Tear, Mole, War Paint, Fangs, Seal Lines, Dots, Sigil, Crescent, Abyss Cracks, Freckles, Blush, Burn |
 | Klawisze kreatora: obrót / dalej / wstecz | Rotate / Next / Back (Q E, Enter, Tab) |
 | Kreator: przybliżenie, gotowe (koło kolorów), własny kolor | Zoom (Z / kółko myszy), Done, custom color (koło w palecie) |

@@ -257,6 +257,7 @@ function Theme.button(text: string, size: UDim2, onClick: () -> (), variant: str
 	button.FontFace = Theme.HeadingFont
 	button.TextColor3 = Theme.Colors.Text
 	button.TextScaled = true
+	button.TextWrapped = false -- długi podpis się zmniejsza, nie łamie na drugą linię
 	button:SetAttribute("Base", if variant == "danger" then "Danger" else "Default")
 	attachBorder(button, if variant == "danger" then "Danger" else "Default")
 

@@ -30,4 +30,16 @@ function CampRegistry.spawnCFrame(campId: string?): CFrame?
 	return nil
 end
 
+-- Czy pozycja jest w promieniu obozowiska (dowolnego).
+function CampRegistry.isNear(position: Vector3, radius: number): boolean
+	for _, list in anchors do
+		for _, anchor in list do
+			if anchor.Parent ~= nil and (anchor.Position - position).Magnitude <= radius then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 return CampRegistry

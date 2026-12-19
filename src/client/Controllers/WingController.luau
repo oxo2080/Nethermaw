@@ -10,6 +10,8 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local WingMotionV2 = require(ReplicatedStorage.Shared.Config.WingMotionV2)
+local Living = require(ReplicatedStorage.Shared.Config.Living)
+local PassiveMotion = require(ReplicatedStorage.Shared.Util.PassiveMotion)
 
 local WingController = {}
 
@@ -19,6 +21,7 @@ local JUMP_OPEN_SECONDS = 0.25 -- po lądowaniu skrzydła zostają rozpostarte j
 type Rig = {
 	motors: { Motor6D },
 	base: { [Motor6D]: CFrame },
+	passive: { [Motor6D]: PassiveMotion.Entry }, -- drżenie skrzydeł (Config/PassiveMotion); C0 skrzydeł zapisuje tylko ten kontroler
 	fraction: number, -- 0 = rozpostarte, 1 = zawinięte
 	target: string, -- "Open" | "Fold"
 	animKind: string?,
@@ -62,6 +65,7 @@ local function track(motor: Motor6D)
 		rig = {
 			motors = {},
 			base = {},
+			passive = {},
 			fraction = 0,
 			target = "Open",
 			animKind = nil,
@@ -74,6 +78,24 @@ local function track(motor: Motor6D)
 	local r = rig :: Rig
 	table.insert(r.motors, motor)
 	r.base[motor] = motor.C0
+	local player = Players:GetPlayerFromCharacter(model)
+	local entry = PassiveMotion.entryFor(motor.Parent :: Instance, if player then player.UserId else 0)
+	if entry ~= nil then
+		r.passive[motor] = entry
+	end
+end
+
+-- Czy dekoracje tej postaci się ruszają: żyje i jest blisko kamery (Config/Living).
+local function passiveActive(model: Model): boolean
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local camera = Workspace.CurrentCamera
+	return humanoid ~= nil
+		and humanoid.Health > 0
+		and root ~= nil
+		and root:IsA("BasePart")
+		and camera ~= nil
+		and (root.Position - camera.CFrame.Position).Magnitude <= Living.ActiveDistance
 end
 
 local function desired(model: Model, rig: Rig, now: number): string
@@ -126,11 +148,17 @@ local function step(model: Model, rig: Rig, now: number)
 		end
 	end
 	local angle = math.rad(WingMotionV2.FoldAngle * rig.fraction)
+	local flutter = passiveActive(model)
 	for _, motor in rig.motors do
 		local base = rig.base[motor]
 		local role = motor:GetAttribute("Role")
 		if base ~= nil and role ~= "Root" and motor.Parent ~= nil then
-			motor.C0 = base * CFrame.Angles(0, if role == "Left" then angle else -angle, 0)
+			local c0 = base * CFrame.Angles(0, if role == "Left" then angle else -angle, 0)
+			local entry = rig.passive[motor]
+			if entry ~= nil and flutter then
+				c0 *= PassiveMotion.delta(entry, now, 1 - rig.fraction) -- zwinięte skrzydła nie drżą
+			end
+			motor.C0 = c0
 		end
 	end
 end

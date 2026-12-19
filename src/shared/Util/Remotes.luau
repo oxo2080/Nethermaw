@@ -20,6 +20,9 @@ Remotes.Names = table.freeze({
 	BuySpins = "BuySpins",
 	UnlockSkill = "UnlockSkill",
 	GetSkillTree = "GetSkillTree",
+	GetServers = "GetServers", -- lista serwerów z rejestru (ServerListService)
+	ChangeServer = "ChangeServer", -- prośba o przejście na serwer po ID; serwer sprawdza cel, walkę i wynik teleportu
+	LeaveToMenu = "LeaveToMenu", -- gracz opuszcza świat do menu bez ponownego dołączania (SlotService; serwer sprawdza walkę)
 	InventoryAction = "InventoryAction", -- klient prosi o akcję na przedmiocie; serwer waliduje (InventoryService)
 })
 

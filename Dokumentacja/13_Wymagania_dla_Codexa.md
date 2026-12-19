@@ -76,6 +76,18 @@ Potrzebne: model/tekstura strumienia lub kałuży w dwóch wariantach (czysta, s
 | UI | `Controllers/InventoryController` | pasek, panel (I), toast |
 | Art | `Config/ItemArt` | **jedyne miejsce, które trzeba zmienić po dostarczeniu grafik** |
 
+## 8. Living R6 — czego brakuje, żeby ruch pasywny był pełny (2026-12-19)
+
+Kod animacji (`Config/PassiveMotion`, `Util/PassiveMotion`) czyta ścieżki z `Modele/Living_R6/Motion.json`, ale **modele w grze (`Assets/RacePieces*`, `Traits`) są pojedynczymi zrośniętymi siatkami**, więc ruch jest sztywny i symetryczny. Prośby do Codexa:
+
+1. **Beastkin (Lupine, Feline, Ursine):** uszy jako dwie osobne siatki (L, R) z pivotem u nasady; ogon jako 3–4 segmenty (lub jedna siatka z pivotem u nasady plus druga dla końcówki).
+2. **Pokrywy, płatki, czułki, kosy i grzebienie** (Beetle, Mantis, Moth, Florakin): osobne siatki lewa/prawa tam, gdzie ścieżka ma osobne węzły dla stron.
+3. **Stoneheart:** puls kamienia wymaga skali — albo osobna siatka kamienia, albo zgoda na animację przez emisję (kod nie skaluje siatek).
+4. **Pivoty:** każdy ruchomy element z punktem zaczepienia (Attachment) o nazwie z `manifest.json` (`pivots`), współrzędne względem środka tułowia, przód −Z.
+5. Dla ras bez ruchu (Human, Deepborn, Crystalkin) wystarczy decyzja, czy mają coś animować (np. oddech, połysk kryształu).
+
+Po dostarczeniu zmienię tylko `assets/living/gen_passive_motion.js` (mapa nazw siatek na węzły) i wygeneruję `PassiveMotion.luau` ponownie.
+
 ## 7. Decyzje wymagające akceptacji właściciela/Codexa
 
 1. Czy bukłak ma dwie ikony (czysty/skażony), czy jedną + kolor? (kod obsługuje oba)

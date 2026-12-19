@@ -1,0 +1,226 @@
+{
+  "RacePiecesFit": [
+    {
+      "file": "GLB/03_Hat_Pioropusze.glb",
+      "sha256": "e45a9138c506de729b17b0033eb103a6244944e476a425c437502459ad4df907",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        0.094544,
+        0.096959
+      ],
+      "size": [
+        3.09024,
+        1.842812,
+        0.91727
+      ],
+      "source": "Nethermaw_V2/Traits/03_Harfang/03_Hat_Pioropusze.glb",
+      "before": 0.1171,
+      "after": -0.0601,
+      "quickY": null,
+      "radial": 0.193
+    },
+    {
+      "file": "GLB/04_Hat_Wasy.glb",
+      "sha256": "a96c9640b148b4241c5cf765f460c72e261128f81edde34f199fadcd62b31ad8",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        -0.413679,
+        -0.345976
+      ],
+      "size": [
+        4.337382,
+        0.723711,
+        0.451914
+      ],
+      "source": "Relikty_Popiolu_II/GLB/04_Skaryt/04_Hat_Wasy.glb",
+      "before": 0.2537,
+      "after": -0.0601,
+      "quickY": null,
+      "radial": 0.3244
+    },
+    {
+      "file": "GLB/05_Hat_Pioropusze.glb",
+      "sha256": "8739b2dcdeeb638601b219e951ea46c1fc233fa27299133969718cfe6bae04a8",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        -0.229041,
+        0.085874
+      ],
+      "size": [
+        3.06804,
+        1.199215,
+        0.899574
+      ],
+      "source": "Nethermaw_V2/Traits/05_Harpia/05_Hat_Pioropusze.glb",
+      "before": 0.1123,
+      "after": -0.0601,
+      "quickY": null,
+      "radial": 0.1867
+    },
+    {
+      "file": "GLB/08_Hat_Wasy.glb",
+      "sha256": "d650f11054f3b6816b380c6d92aa372c6788681f1e9af265110b8c69fbacb081",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        -0.388383,
+        -0.332942
+      ],
+      "size": [
+        4.756,
+        1.171572,
+        0.426053
+      ],
+      "source": "Relikty_Popiolu_II/GLB/08_Jelonek/08_Hat_Wasy.glb",
+      "before": 0.2604,
+      "after": -0.0601,
+      "quickY": null,
+      "radial": 0.3272
+    }
+  ],
+  "HatFitV4": [
+    {
+      "file": "GLB/01_Hat_Diadem.glb",
+      "sha256": "30ad19a5fc9ddacb9bd4b18206785f61eacad32853c2eb890c0fa2629e8dbb4d",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        0.23077,
+        -0.100706
+      ],
+      "size": [
+        2.54562,
+        1.429259,
+        1.608114
+      ],
+      "source": "Nethermaw_V2/Traits/01_Lamia/01_Hat_Diadem.glb",
+      "before": 0.0916,
+      "after": -0.0601,
+      "quickY": -0.152,
+      "radial": 0.1524
+    },
+    {
+      "file": "GLB/02_Hat_Czulki.glb",
+      "sha256": "a2e58c1dfbf673626ba6d18e338584ce4cadd859182c2f840f392e219b406286",
+      "attachment": "HatAttachment",
+      "center": [
+        -0.004664,
+        0.704401,
+        -0.251901
+      ],
+      "size": [
+        3.683151,
+        1.531526,
+        1.209271
+      ],
+      "source": "Nethermaw_V2/Traits/02_Modliszka/02_Hat_Czulki.glb",
+      "before": 0.1637,
+      "after": -0.0601,
+      "quickY": -0.2242,
+      "radial": 0.2239
+    },
+    {
+      "file": "GLB/04_Hat_Zuwaczki.glb",
+      "sha256": "9847249e95e26e3e3b6749f94c7b6a682adcf57c7ee681d86c43ab55cf4bc6f5",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        0.776027,
+        -0.213647
+      ],
+      "size": [
+        3.117651,
+        1.737847,
+        1.376132
+      ],
+      "source": "Nethermaw_V2/Traits/04_Skaryt/04_Hat_Zuwaczki.glb",
+      "before": 0.147,
+      "after": -0.0601,
+      "quickY": -0.2242,
+      "radial": 0.2125
+    },
+    {
+      "file": "GLB/06_Hat_Pierzaste_czulki.glb",
+      "sha256": "f7c702369f97fe42fbc8d237757b5fb669e8ebfa90833b0bdb0fb30ac0aece68",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        0.744194,
+        -0.235071
+      ],
+      "size": [
+        3.007268,
+        1.611112,
+        1.17561
+      ],
+      "source": "Nethermaw_V2/Traits/06_Cma/06_Hat_Pierzaste_czulki.glb",
+      "before": 0.1637,
+      "after": -0.0601,
+      "quickY": -0.2242,
+      "radial": 0.2239
+    },
+    {
+      "file": "GLB/07_Hat_Korona_Tkacza.glb",
+      "sha256": "a3565fd595b37acdf212ba1a61d02f1ceb02a03834c005b7a1eac4bef5918082",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        0.250808,
+        -0.119002
+      ],
+      "size": [
+        2.469185,
+        1.933185,
+        1.615847
+      ],
+      "source": "Nethermaw_V2/Traits/07_Tkacz/07_Hat_Korona_Tkacza.glb",
+      "before": 0.216,
+      "after": -0.0601,
+      "quickY": -0.2766,
+      "radial": 0.2863
+    },
+    {
+      "file": "GLB/08_Hat_Zuwaczki.glb",
+      "sha256": "b2a700ee2a81fa754de9fdd21b646e9f22777669fbd76dd277e93400bdf5d219",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        1.134014,
+        -0.215511
+      ],
+      "size": [
+        2.359083,
+        2.483873,
+        1.370633
+      ],
+      "source": "Nethermaw_V2/Traits/08_Jelonek/08_Hat_Zuwaczki.glb",
+      "before": 0.081,
+      "after": -0.0601,
+      "quickY": -0.1492,
+      "radial": 0.1431
+    },
+    {
+      "file": "GLB/09_Hat_Czulki.glb",
+      "sha256": "84f33d5719115c49c4b4bc855047856c4531becb5e7fb502677116c86a1823de",
+      "attachment": "HatAttachment",
+      "center": [
+        0.0,
+        0.685236,
+        -0.236478
+      ],
+      "size": [
+        3.117571,
+        1.494665,
+        1.223576
+      ],
+      "source": "Nethermaw_V2/Traits/09_Orchidea/09_Hat_Czulki.glb",
+      "before": 0.0889,
+      "after": -0.0601,
+      "quickY": -0.1492,
+      "radial": 0.149
+    }
+  ]
+}

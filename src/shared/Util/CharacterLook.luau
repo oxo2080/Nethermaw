@@ -12,11 +12,14 @@ local FaceTextures = require(ReplicatedStorage.Shared.Config.FaceTextures)
 local RacePieces = require(ReplicatedStorage.Shared.Config.RacePieces)
 local RacePiecesV2 = require(ReplicatedStorage.Shared.Config.RacePiecesV2)
 local BaldFitV3 = require(ReplicatedStorage.Shared.Config.BaldFitV3)
+local HatFitV4 = require(ReplicatedStorage.Shared.Config.HatFitV4)
+local RacePiecesFit = require(ReplicatedStorage.Shared.Config.RacePiecesFit)
 local RaceSets = require(ReplicatedStorage.Shared.Config.RaceSets)
 local TraitMeshes = require(ReplicatedStorage.Shared.Config.TraitMeshes)
 local PackedColor = require(ReplicatedStorage.Shared.Util.PackedColor)
 local ClothesV3 = require(ReplicatedStorage.Shared.Config.ClothesV3)
 local WingMotionV2 = require(ReplicatedStorage.Shared.Config.WingMotionV2)
+local PassiveMotion = require(ReplicatedStorage.Shared.Util.PassiveMotion)
 
 export type Look = {
 	tearState: number?, -- 0..3: stopień podarcia ubrania (Config/Tear); nil = 0
@@ -26,6 +29,7 @@ export type Look = {
 	skinTone: number,
 	hair: number,
 	hair2: number?, -- druga fryzura nałożona na pierwszą; nil / 0 = bez
+	coat: number?, -- kolor kurtki (Appearance.CoatTints); nil / 0 = bez zmiany
 	hairColor: number,
 	hairCustom: number?, -- własny kolor (PackedColor) zamiast palety
 	face: number, -- znak 1 (Looks.Marks)
@@ -354,6 +358,10 @@ function CharacterLook.apply(model: Model, look: Look)
 	if shirtTemplate then
 		local shirt = Instance.new("Shirt")
 		shirt.ShirtTemplate = shirtTemplate
+		local coat = if look.coat ~= nil then Appearance.CoatTints[look.coat] else nil
+		if coat ~= nil then
+			shirt.Color3 = coat
+		end
 		shirt.Parent = model
 	end
 	if pantsTemplate then
@@ -484,11 +492,13 @@ function CharacterLook.apply(model: Model, look: Look)
 		if t.thin then
 			piece.Transparency = 0.15
 		end
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = part
-		weld.Part1 = piece
-		weld.Parent = piece
 		piece.Parent = folder
+		if headPiece or PassiveMotion.joint(part, piece, part.CFrame:ToObjectSpace(piece.CFrame), t.mesh) == nil then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = part
+			weld.Part1 = piece
+			weld.Parent = piece
+		end
 		return true
 	end
 	if headDef then
@@ -506,6 +516,7 @@ function CharacterLook.apply(model: Model, look: Look)
 	-- Gdy szablonów brakuje (paczka niewgrana), zostają stare cechy linii.
 	local racePieces = assets and assets:FindFirstChild("RacePieces")
 	local racePiecesV2 = assets and assets:FindFirstChild("RacePiecesV2")
+	local racePiecesFit = assets and assets:FindFirstChild("RacePiecesFit")
 	local line = if look.lineage ~= nil then RaceSets.Lines[look.lineage] else nil
 	local usePieces = line ~= nil and racePieces ~= nil
 	local bald = hasNoHairLayers(look)
@@ -518,8 +529,20 @@ function CharacterLook.apply(model: Model, look: Look)
 			-- V2 (Nethermaw_V2) ma pierwszeństwo; stara paczka zostaje wariantem awaryjnym.
 			local meta = RacePiecesV2[mesh]
 			local template = if meta ~= nil and racePiecesV2 ~= nil then racePiecesV2:FindFirstChild(mesh) else nil
-			-- Głowa bez włosów: nasada czułków i diadem schodzą niżej (BaldFitV3, dodane do środka raz, bez zmiany rozmiaru).
-			local baldDrop = if bald and template ~= nil then BaldFitV3[mesh] or 0 else 0
+			-- Nasada czułków schodzi niżej: HatFitV4 (stałe, każda fryzura) zamiast BaldFitV3 (tylko łysa głowa) — jedno albo drugie,
+			-- dodane do środka raz, bez zmiany rozmiaru, tylko dla szablonów V2.
+			local baldDrop = 0
+			-- Poprawione siatki Codexa (Config/RacePiecesFit): środek i rozmiar z Fit.json, bez HatFitV4 i BaldFitV3.
+			local fitMeta = RacePiecesFit[mesh]
+			local fitTemplate = if fitMeta ~= nil and racePiecesFit ~= nil
+				then racePiecesFit:FindFirstChild(mesh)
+				else nil
+			if fitTemplate ~= nil and fitTemplate:IsA("MeshPart") then
+				meta = fitMeta
+				template = fitTemplate
+			elseif template ~= nil then
+				baldDrop = HatFitV4[mesh] or (if bald then BaldFitV3[mesh] or 0 else 0)
+			end
 			if template == nil then
 				meta = RacePieces[mesh]
 				template = racePieces:FindFirstChild(mesh)
@@ -560,6 +583,9 @@ function CharacterLook.apply(model: Model, look: Look)
 					motor.Parent = wingPiece
 					CollectionService:AddTag(motor, "WingMotor")
 					wingPiece.Name = "Wing" .. role
+					if role ~= "Root" then
+						PassiveMotion.markWing(wingPiece, mesh, role)
+					end
 					wingPiece.Parent = folder
 				end
 				continue
@@ -578,11 +604,14 @@ function CharacterLook.apply(model: Model, look: Look)
 			piece.CFrame = part.CFrame
 				* CFrame.new(slotDef.attach + meta.center + Vector3.new(0, baldDrop, 0))
 				* MESH_IMPORT_TURN
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = part
-			weld.Part1 = piece
-			weld.Parent = piece
 			piece.Parent = folder
+			-- Element z ruchem pasywnym (Config/PassiveMotion) dostaje ruchomy staw zamiast weldu.
+			if PassiveMotion.joint(part, piece, part.CFrame:ToObjectSpace(piece.CFrame), mesh) == nil then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0 = part
+				weld.Part1 = piece
+				weld.Parent = piece
+			end
 		end
 	end
 	for _, id in { look.race, look.lineage, look.variant } do

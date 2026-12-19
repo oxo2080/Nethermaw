@@ -1,0 +1,50 @@
+body{font-size:16px}
+body.world:before,body.pause:before{background:url(../Mapa_V6/Trail.png) center/cover;filter:none}
+body.world:after{background:linear-gradient(90deg,#09071385,transparent)}
+body.pause:after{background:#08091694;backdrop-filter:blur(4px)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff3cc;outline-offset:3px}
+button,input,select{min-height:44px}
+button:disabled{opacity:.6;cursor:not-allowed}
+article{border-color:#a380556e}
+dialog{background:linear-gradient(120deg,#201d2b,#0d1018);color:#f9ecd4;border:1px solid #a68e64;width:min(460px,91vw);padding:30px}
+dialog::backdrop{background:#070812ba;backdrop-filter:blur(4px)}
+dialog .row,.serverbook>.row{margin-top:19px}
+dialog input:not([type=checkbox]){width:100%;margin-top:15px}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 15px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#10121ce8;padding:18px;border:1px solid #716046}
+.card.chosen{border-color:#85e6cd;background:linear-gradient(125deg,#19413f,#111820);box-shadow:inset 0 0 0 4px #0f2026}
+.card strong{font:clamp(18px,1.9vw,36px) Georgia;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.card span{letter-spacing:.04em;font-size:12px;line-height:1.55}
+.slots canvas{max-width:52vh}
+.slots .workshop{grid-template-columns:44% 55%}
+.datum{padding:10px 0;margin-top:0!important;border-bottom:1px solid #f4cba328}
+.datum span{color:#e8e1cf;text-align:right;font-size:16px}
+.datum h3{margin:0 0 3px;font-size:21px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.serverbook{margin:12px auto;width:min(620px,96%)}
+.inline{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12px}
+.inline input{width:20px;accent-color:#58b19d}
+.progress{display:flex;gap:5px;margin:16px 0}
+.progress i{height:3px;background:#443a34;flex:1}
+.progress .done{background:#85dac7}
+.burdenList{display:grid;gap:8px;max-height:37vh;overflow-y:auto;padding:5px}
+.burden{text-align:left}
+.burden span{display:block;color:#ffbaa8;font:15px/1.35 Georgia;letter-spacing:0;text-transform:none}
+.burden span:last-child{color:#94e2c6}
+.choices{margin-top:18px}
+.choices button{padding:12px 6px}
+#hint{font-size:14px;color:#c9c0ad;margin-top:12px}
+.emptycrest{text-align:center}.emptycrest img{width:96px;image-rendering:pixelated}
+.scene .panel{width:min(440px,100%);margin-top:30vh}
+#guard{color:#f4cd9a}
+.stage button{min-width:44px}
+select,input{font-size:16px}
+.modal{max-width:460px;width:100%}
+@media(max-width:850px){.roster{grid-template-columns:1fr 1fr;gap:8px}.card{padding:12px}.card span{font-size:10px}.slots canvas{max-width:34vh}.slots .workshop{display:flex;flex-direction:column}.slots .row h2{font-size:24px}.slots .stage{order:0}.slots article{width:100%}.emptycrest{display:none}.stage #controls{gap:4px}.stage #controls button{padding:6px 9px}.scene .panel{margin-top:5vh}footer span{display:none}.workshop{margin:12px 0}.creator .stage{position:sticky;top:0;z-index:2;background:#111320ef}.creator canvas{max-width:29vh}}
+@media(max-width:450px){.fields{gap:7px}.actions{grid-template-columns:1fr 1fr}.actions button{letter-spacing:.06em;padding:8px}.serverbook{width:100%}header img{max-width:62%}.card{padding:9px}.card span{line-height:1.3}}
+@media(max-height:540px){.creator .stage{position:static}.creator canvas{max-width:200px}}
+.card{position:relative;overflow:hidden}
+.bust{position:absolute;right:-8px;bottom:-6px;width:98px;height:98px;pointer-events:none;mask-image:linear-gradient(0deg,transparent 0%,black 27%)}
+@media(min-width:1200px){.card.filled{padding-right:86px}.card.filled span{font-size:10px}}
+@media(max-width:1199px){.bust{width:63px;height:63px;bottom:auto;top:0;right:0}.card.filled strong{padding-right:46px}}
+@media(max-width:520px){.bust{width:42px;height:42px;top:-2px}.card.filled strong{padding:0}}

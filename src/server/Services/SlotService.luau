@@ -16,12 +16,14 @@ local PlayerDataTypes = require(ReplicatedStorage.Shared.Types.PlayerData)
 local Races = require(ReplicatedStorage.Shared.Config.Races)
 local Appearance = require(ReplicatedStorage.Shared.Config.Appearance)
 local CharacterLook = require(ReplicatedStorage.Shared.Util.CharacterLook)
+local SlotLook = require(ReplicatedStorage.Shared.Util.SlotLook)
 local TearRules = require(ReplicatedStorage.Shared.Util.TearRules)
 local InventoryRules = require(ReplicatedStorage.Shared.Util.InventoryRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local CampRegistry = require(script.Parent.Parent.Util.CampRegistry)
 local CharacterChoices = require(script.Parent.Parent.Util.CharacterChoices)
 local CombatTag = require(script.Parent.Parent.Util.CombatTag)
+local LeaveGuard = require(script.Parent.Parent.Util.LeaveGuard)
 local DeathPenalty = require(script.Parent.Parent.Util.DeathPenalty)
 local Layers = require(ReplicatedStorage.Shared.Config.Layers)
 
@@ -95,29 +97,17 @@ local function loadCharacter(player: Player, character: Character)
 	local model =
 		Players:CreateHumanoidModelFromDescriptionAsync(CharacterLook.description(look.gender), Enum.HumanoidRigType.R6)
 	model.Name = player.Name
-	CharacterLook.apply(model, {
-		tearState = TearRules.stateFor(character.tearDamage or 0), -- podarcie ubrań zostaje po Customize i wejściu do gry
-		race = character.race,
-		lineage = character.raceLine,
-		variant = character.raceVariant,
-		skinTone = look.skinTone,
-		hair = look.hair,
-		hair2 = look.hair2,
-		headParts = look.headParts,
-		traitParts = look.traitParts,
-		hairColor = look.hairColor,
-		hairCustom = look.hairCustom,
-		face = look.face,
-		mark2 = look.mark2,
-		eyes = look.eyes,
-		eyeColor = look.eyeColor,
-		eyeCustom = look.eyeCustom,
-		brows = look.brows,
-		nose = look.nose,
-		mouth = look.mouth,
-		outfit = look.outfit,
-		gender = look.gender,
-	})
+	-- Look z Util/SlotLook: ten sam co w kreatorze i na ekranie slotów; podarcie ubrań zostaje po Customize i wejściu do gry.
+	CharacterLook.apply(
+		model,
+		SlotLook.build(
+			character.race,
+			character.raceLine,
+			character.raceVariant,
+			look,
+			TearRules.stateFor(character.tearDamage or 0)
+		)
+	)
 	-- Odrodzenie przy ostatnim obozowisku (spawnCamp); bez niego przy SpawnLocation albo w punkcie zerowym.
 	local camp = CampRegistry.spawnCFrame(character.spawnCamp)
 	if camp ~= nil then
@@ -141,6 +131,7 @@ local APPEARANCE_KEYS = {
 	"skinTone",
 	"hair",
 	"hair2",
+	"coat",
 	"headParts",
 	"traitParts",
 	"hairColor",
@@ -464,6 +455,29 @@ local function onPlaySlot(player: Player, index: unknown): ActionResult
 	return success(account)
 end
 
+-- Powrót do menu bez ponownego dołączania: postać znika ze świata, zapis zostaje, slot się zwalnia. Serwer sam sprawdza walkę.
+local function onLeaveToMenu(player: Player): ActionResult
+	if not RateLimit.allow(player, "Menu", 4, 8) then
+		return fail(Errors.TooFast)
+	end
+	local account = PlayerDataService.getAccount(player)
+	if account == nil or activeSlot[player] == nil then
+		return fail(Errors.NotPlaying)
+	end
+	local blocked = LeaveGuard.message(player) -- walka albo poza bezpiecznym miejscem (Util/LeaveGuard)
+	if blocked ~= nil then
+		return fail(blocked)
+	end
+	activeSlot[player] = nil
+	lastY[player] = nil
+	local model = player.Character
+	player.Character = nil
+	if model ~= nil then
+		model:Destroy()
+	end
+	return success(account)
+end
+
 -- Klucz slotu, którym gracz gra (dla innych serwisów); nil = gracz jest w menu.
 function SlotService.getActiveSlot(player: Player): string?
 	return activeSlot[player]
@@ -490,6 +504,7 @@ function SlotService.init()
 	Remotes.getFunction(Remotes.Names.DeleteCharacter).OnServerInvoke = onDeleteCharacter :: any
 	Remotes.getFunction(Remotes.Names.RedeemCode).OnServerInvoke = onRedeemCode :: any
 	Remotes.getFunction(Remotes.Names.PlaySlot).OnServerInvoke = onPlaySlot :: any
+	Remotes.getFunction(Remotes.Names.LeaveToMenu).OnServerInvoke = onLeaveToMenu :: any
 	Remotes.getFunction(Remotes.Names.UpdateAppearance).OnServerInvoke = onUpdateAppearance :: any
 	Remotes.getFunction(Remotes.Names.RerollVariant).OnServerInvoke = onRerollVariant :: any
 	Remotes.getFunction(Remotes.Names.DraftVariant).OnServerInvoke = onDraftVariant :: any
