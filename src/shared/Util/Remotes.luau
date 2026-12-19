@@ -1,0 +1,49 @@
+--!strict
+-- Jedno miejsce z nazwami RemoteFunction. Tworzy je tylko serwer (CLAUDE.md §4), klient na nie czeka.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local FOLDER_NAME = "Remotes"
+
+local Remotes = {}
+
+Remotes.Names = table.freeze({
+	GetAccount = "GetAccount",
+	PlaySlot = "PlaySlot",
+	CreateCharacter = "CreateCharacter",
+	DeleteCharacter = "DeleteCharacter",
+	RedeemCode = "RedeemCode",
+	UpdateAppearance = "UpdateAppearance",
+	RerollVariant = "RerollVariant",
+	DraftVariant = "DraftVariant",
+	BuySpins = "BuySpins",
+})
+
+local function serverFolder(): Instance
+	local folder = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+	if folder == nil then
+		local created = Instance.new("Folder")
+		created.Name = FOLDER_NAME
+		created.Parent = ReplicatedStorage
+		return created
+	end
+	return folder
+end
+
+function Remotes.getFunction(name: string): RemoteFunction
+	if RunService:IsServer() then
+		local folder = serverFolder()
+		local remote = folder:FindFirstChild(name)
+		if remote == nil then
+			local created = Instance.new("RemoteFunction")
+			created.Name = name
+			created.Parent = folder
+			return created
+		end
+		return remote :: RemoteFunction
+	end
+	return ReplicatedStorage:WaitForChild(FOLDER_NAME):WaitForChild(name) :: RemoteFunction
+end
+
+return Remotes
