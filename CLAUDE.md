@@ -10,6 +10,8 @@ walka w stylu Deepwoken, alchemia z Równoważną Wymianą, implanty i rzemiosł
 
 Claude **nie pamięta niczego** między sesjami. Jedynym źródłem prawdy są pliki w tym folderze.
 
+> **Dokumentacja (GDD `01`–`06` i `00_Aktualny_Cel.md`) leży w folderze `Dokumentacja/`.** Wszystkie nazwy plików niżej odnoszą się do tego folderu, np. `Dokumentacja/00_Aktualny_Cel.md`.
+
 ### Na początku KAŻDEJ nowej sesji — zanim napiszesz choć linijkę kodu:
 1. Przeczytaj **`CLAUDE.md`** (ten plik).
 2. Przeczytaj **`00_Aktualny_Cel.md`** — aktualny priorytet, lista zadań, ostatnie zmiany.
