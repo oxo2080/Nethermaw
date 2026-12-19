@@ -150,6 +150,7 @@ Nowe pojęcie w GDD = nowy wiersz tutaj.
 | PL | EN |
 |---|---|
 | Drzewko umiejętności / Punkty umiejętności | Skill Tree / Skill Points |
+| Poziom / Doświadczenie (XP) | Level (LV) / Experience (XP) |
 | Gałęzie: Magia i Alchemia / Walka / Ciało i Implanty / Rzemiosło | Magic & Alchemy / Combat / Body & Implants / Craft |
 | Łza Paszczy (darmowy reset) | Tear of the Maw |
 

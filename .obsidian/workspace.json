@@ -1,0 +1,207 @@
+{
+  "main": {
+    "id": "bb6e0c314545a488",
+    "type": "split",
+    "children": [
+      {
+        "id": "cf2bd2af76ac8f7d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "dd8122541c12d933",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Dokumentacja/02_Walka_i_Implanty.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "02_Walka_i_Implanty"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "fe79ccdca7adbc55",
+    "type": "split",
+    "children": [
+      {
+        "id": "414e59e9e3845943",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8260720a8ac40c53",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "470f7fde48633439",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "8ca3cb50950ba23b",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "ebd43221bd9cf82e",
+    "type": "split",
+    "children": [
+      {
+        "id": "cdeefea7675d5620",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8f9ecb1b3457381a",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Dokumentacja/02_Walka_i_Implanty.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "eaa54ae4ffd05c3f",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Dokumentacja/02_Walka_i_Implanty.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "a8c1d03a575268c6",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "25dbe7f235b88855",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "d85e70732e4eb377",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Dokumentacja/02_Walka_i_Implanty.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "dd8122541c12d933",
+  "lastOpenFiles": [
+    "Dokumentacja/01_Swiat_i_Otchlan.md",
+    "Dokumentacja/02_Walka_i_Implanty.md",
+    "Dokumentacja/00_Aktualny_Cel.md",
+    "src/shared/Util/SkillRules.luau",
+    "src/shared/Util/SkillRules.luau.tmp.21420.2865dff07753",
+    "src/shared/Config/SkillTree.luau",
+    "src/shared/Config/SkillTree.luau.tmp.21420.81269b15064a",
+    "src/shared/Util/Levels.luau.tmp.21420.b43c2f918db9",
+    "src/shared/Util/Levels.luau",
+    "src/shared/Util/Levels.luau.tmp.21420.2e94afa0079c",
+    "src/shared/Config/Progression.luau",
+    "src/shared/Config/Progression.luau.tmp.21420.f26505d72856",
+    "Dokumentacja/05_Drzewko_Umiejetnosci.md"
+  ]
+}

@@ -37,6 +37,7 @@ local SlotService = {}
 
 -- Który slot gracz aktualnie gra (klucz "1".."6"); nil = jest w menu.
 local activeSlot: { [Player]: string } = {}
+local slotStartedCallbacks: { (Player, Character) -> () } = {}
 
 local function fail(message: string): ActionResult
 	return { ok = false, message = message }
@@ -434,12 +435,27 @@ local function onPlaySlot(player: Player, index: unknown): ActionResult
 		activeSlot[player] = nil
 		return fail(Errors.TryAgain)
 	end
+	for _, callback in slotStartedCallbacks do
+		task.spawn(callback, player, account.slots[key])
+	end
 	return success(account)
 end
 
 -- Klucz slotu, którym gracz gra (dla innych serwisów); nil = gracz jest w menu.
 function SlotService.getActiveSlot(player: Player): string?
 	return activeSlot[player]
+end
+
+-- Dane postaci, którą gracz gra (żywa tabela z zapisu — zmiany trafiają do ProfileStore); nil = gracz jest w menu.
+function SlotService.getActiveCharacter(player: Player): Character?
+	local key = activeSlot[player]
+	local account = PlayerDataService.getAccount(player)
+	return if key ~= nil and account ~= nil then account.slots[key] else nil
+end
+
+-- Wołane po wejściu gracza do gry postacią ze slotu (dla serwisów z własnym stanem, np. XpService).
+function SlotService.onSlotStarted(callback: (Player, Character) -> ())
+	table.insert(slotStartedCallbacks, callback)
 end
 
 function SlotService.init()
@@ -466,17 +482,12 @@ function SlotService.start()
 			local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 			humanoid.Died:Connect(function()
 				CombatTag.clear(player) -- po śmierci wyjście z gry nie karze drugi raz
-				local function playedSlot(): Character?
-					local key = activeSlot[player]
-					local account = PlayerDataService.getAccount(player)
-					return if key ~= nil and account ~= nil then account.slots[key] else nil
-				end
-				local dead = playedSlot()
+				local dead = SlotService.getActiveCharacter(player)
 				if dead ~= nil then
 					DeathPenalty.apply(dead, Layers.layerAt(character:GetPivot().Position.Y))
 				end
 				task.delay(AccountConfig.RESPAWN_DELAY, function()
-					local slot = playedSlot()
+					local slot = SlotService.getActiveCharacter(player)
 					if player.Parent == Players and slot ~= nil then
 						pcall(loadCharacter, player, slot)
 					end

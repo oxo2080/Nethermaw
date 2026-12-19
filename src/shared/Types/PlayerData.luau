@@ -91,6 +91,14 @@ export type AccountSummary = {
 	variantSpins: number,
 }
 
+-- Odpowiedź serwera na akcje drzewka umiejętności (UnlockSkill, GetSkillTree).
+export type SkillResult = {
+	ok: boolean,
+	message: string?,
+	skillPoints: number?,
+	unlocked: { string }?, -- id odblokowanych węzłów
+}
+
 -- Odpowiedź serwera na akcję z menu.
 export type ActionResult = {
 	ok: boolean,

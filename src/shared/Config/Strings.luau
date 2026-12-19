@@ -578,6 +578,18 @@ return table.freeze({
 		CodeSlotMax = "You already have the maximum number of slots.",
 		NoSpins = "You have no variant spins.",
 		SpinsUnavailable = "Spin packs are not available for your account.",
+		NotPlaying = "Choose a character first.",
+		SkillUnknown = "That skill does not exist.",
+		SkillOwned = "You already have this skill.",
+		SkillLocked = "Unlock the previous skill first.",
+		SkillPoints = "Not enough skill points.",
+	}),
+
+	Hud = table.freeze({
+		Level = "Level",
+		LevelShort = "LV",
+		Xp = "XP",
+		SkillPoints = "Skill points",
 	}),
 
 	Success = table.freeze({

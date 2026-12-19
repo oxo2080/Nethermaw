@@ -18,6 +18,8 @@ Remotes.Names = table.freeze({
 	RerollVariant = "RerollVariant",
 	DraftVariant = "DraftVariant",
 	BuySpins = "BuySpins",
+	UnlockSkill = "UnlockSkill",
+	GetSkillTree = "GetSkillTree",
 })
 
 local function serverFolder(): Instance
